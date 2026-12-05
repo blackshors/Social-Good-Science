@@ -1,0 +1,522 @@
+---
+import { t } from "../lib/i18n";
+
+interface Props {
+  messages: Record<string, unknown>;
+}
+const { messages } = Astro.props;
+const m = (k: string) => t(messages, `mixer.${k}`);
+
+// All icons are 24×24 single stroked paths.
+const ICONS: Record<string, string> = {
+  rain: "M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7.5a3.25 3.25 0 0 1 .5 6.5M8 17l-1 2.5M12 16l-1 2.5M16 17l-1 2.5",
+  roof: "M3 11l9-6 9 6M6 9v4M18 9v4M8 16l-.8 2.5M12 16l-.8 2.5M16 16l-.8 2.5",
+  thunder: "M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7.5a3.25 3.25 0 0 1 .5 6.5M12.5 12l-2.5 4h3l-2 4",
+  forest: "M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5",
+  stream: "M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10zM10 14a2 2 0 0 0 2 2",
+  ocean: "M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
+  wind: "M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7",
+  night: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  cafe: "M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3",
+  office: "M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h0M7 14h10",
+  fireplace: "M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1.5 1 2.5 2 2.5 0-2.5-1-4 0-7zM5 21h14",
+  fan: "M12 10.5C11 7 12 4 15 4s2.5 4-1.5 6.5M13.5 12.5c3.5-.5 6 1.5 5 4.5s-4 1-5-3M10.5 12.5c-2 3-5 4-6.5 1.5s1.5-4.5 6.5-1.5M12 21v-7",
+  white: "M3 12h1.5l1.5-5 2 10 2-12 2 14 2-11 2 8 1.5-4H21",
+  pink: "M3 12h2l1.5-3 2 6 2-7 2 8 2-5 2 3 1.5-2H21",
+  brown: "M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0",
+};
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+const categories = [
+  { id: "rain", channels: ["rain", "roof", "thunder"] },
+  { id: "nature", channels: ["forest", "stream", "ocean", "wind", "night"] },
+  { id: "places", channels: ["cafe", "office", "fireplace", "fan"] },
+  { id: "noise", channels: ["white", "pink", "brown"] },
+].map((c) => ({
+  ...c,
+  label: m(`cat${cap(c.id)}`),
+  channels: c.channels.map((id) => ({ id, name: m(`ch${cap(id)}`), desc: m(`ch${cap(id)}Desc`), icon: ICONS[id]! })),
+}));
+const channelCount = categories.reduce((a, c) => a + c.channels.length, 0);
+const presets = ["cafe", "rainyCafe", "deep", "storm", "forest", "seaside", "cabin", "night", "office", "soft"].map(
+  (id) => ({ id, label: m(`preset${cap(id)}`) }),
+);
+const timers = [0, 25, 50, 90];
+const i18n = {
+  play: m("play"),
+  pause: m("pause"),
+  preparing: m("preparing"),
+  unsupported: m("unsupported"),
+  timerLeft: m("timerLeft"),
+};
+---
+
+<section class="fn-hero wrap">
+  <div class="fn-hero__copy">
+    <p class="fn-eyebrow"><span class="fn-dot" aria-hidden="true"></span>{m("eyebrow")}</p>
+    <h1 class="fn-title">{m("title")}</h1>
+    <p class="fn-lead">{m("lead")}</p>
+    <ul class="fn-facts">
+      <li><span>WEB AUDIO</span>{m("synthTag")}</li>
+      <li><span>{channelCount}</span>{m("factChannels")}</li>
+      <li><span>0 KB</span>{m("factFiles")}</li>
+      <li><span>0</span>{m("factTrackers")}</li>
+    </ul>
+  </div>
+
+  <div class="fn-console" data-mixer data-i18n={JSON.stringify(i18n)}>
+    <div class="fn-console__bar">
+      <span class="fn-mono">focus-noise / mix</span>
+      <span class="fn-status fn-mono" data-status>IDLE</span>
+    </div>
+    <div class="fn-viz">
+      <canvas data-viz aria-hidden="true"></canvas>
+      <button type="button" class="fn-play" data-play aria-pressed="false">
+        <svg class="fn-play__ico fn-play__ico--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg>
+        <svg class="fn-play__ico fn-play__ico--pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"></rect><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"></rect></svg>
+        <span class="fn-play__label" data-play-label>{m("play")}</span>
+      </button>
+    </div>
+    <div class="fn-console__row">
+      <label class="fn-label fn-mono" for="fn-master">{m("master")}</label>
+      <input id="fn-master" class="fn-range" type="range" min="0" max="100" step="1" value="80" data-master />
+      <output class="fn-mono fn-out" data-master-out>80</output>
+    </div>
+    <div class="fn-console__row fn-console__row--wrap">
+      <span class="fn-label fn-mono">{m("timer")}</span>
+      <div class="fn-seg" role="radiogroup" aria-label={m("timer")}>
+        {timers.map((n) => (
+          <button type="button" class="fn-seg__opt" role="radio" aria-checked={n === 0 ? "true" : "false"} data-timer={n}>
+            {n === 0 ? m("timerOff") : m("timerMin").replace("{n}", String(n))}
+          </button>
+        ))}
+      </div>
+      <span class="fn-mono fn-countdown" data-countdown hidden></span>
+    </div>
+    <p class="fn-hint fn-mono">{m("timerHint")} · {m("shortcut")}</p>
+    <p class="fn-error" data-error hidden></p>
+  </div>
+</section>
+
+<section class="fn-board wrap" aria-labelledby="fn-ch-title">
+  <div class="fn-board__head">
+    <h2 id="fn-ch-title" class="fn-h2">{m("channels")}</h2>
+    <div class="fn-board__tools">
+      <span class="fn-label fn-mono">{m("categories")}</span>
+      <div class="fn-chips" role="group" aria-label={m("categories")}>
+        <button type="button" class="fn-chip" data-cat-filter="all" aria-pressed="true">{m("catAll")}</button>
+        {categories.map((c) => (
+          <button type="button" class="fn-chip" data-cat-filter={c.id} aria-pressed="false">
+            {c.label}<span class="fn-chip__n fn-mono" data-cat-on={c.id} hidden></span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="fn-board__head fn-board__head--presets">
+    <span class="fn-label fn-mono">{m("presets")}</span>
+    <div class="fn-board__tools">
+      <div class="fn-chips">
+        {presets.map((p) => (
+          <button type="button" class="fn-chip" data-preset={p.id} aria-pressed="false">{p.label}</button>
+        ))}
+      </div>
+      <button type="button" class="fn-chip fn-chip--ghost" data-reset>{m("reset")}</button>
+    </div>
+  </div>
+
+  {categories.map((cat, ci) => {
+    const offset = categories.slice(0, ci).reduce((a, c) => a + c.channels.length, 0);
+    return (
+      <section class="fn-cat" data-cat={cat.id} aria-labelledby={`fn-cat-${cat.id}`}>
+        <h3 id={`fn-cat-${cat.id}`} class="fn-cat__title fn-mono">{cat.label}</h3>
+        <div class="fn-grid">
+          {cat.channels.map((c, i) => (
+            <article class="fn-card" data-channel={c.id}>
+              <header class="fn-card__head">
+                <span class="fn-card__idx fn-mono">{String(offset + i + 1).padStart(2, "0")}</span>
+                <span class="fn-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d={c.icon} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <div class="fn-card__titles">
+                  <h4 class="fn-card__name">{c.name}</h4>
+                  <p class="fn-card__desc">{c.desc}</p>
+                </div>
+                <span class="fn-tag fn-mono">{m("synthTag")}</span>
+              </header>
+              <div class="fn-card__ctrl">
+                <button type="button" class="fn-mute" data-mute aria-pressed="false" aria-label={`${m("mute")} ${c.name}`} title={m("mute")}>
+                  <svg class="fn-mute__on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <svg class="fn-mute__off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <input class="fn-range" type="range" min="0" max="100" step="1" value="0" data-vol aria-label={`${c.name} ${m("volume")}`} />
+                <output class="fn-mono fn-out" data-vol-out>0</output>
+              </div>
+              <div class="fn-meter" aria-hidden="true"><span data-meter></span></div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</section>
+
+<section class="fn-notes wrap">
+  <div class="fn-note">
+    <p class="fn-note__k fn-mono">// source</p>
+    <h2 class="fn-note__t">{m("noteTitle")}</h2>
+    <p>{m("noteBody")}</p>
+  </div>
+  <div class="fn-note">
+    <p class="fn-note__k fn-mono">// privacy</p>
+    <h2 class="fn-note__t">{m("privacyTitle")}</h2>
+    <p>{m("privacyBody")}</p>
+  </div>
+</section>
+
+<script>
+  import { CHANNELS, NoiseEngine, isSupported, type ChannelId } from "../lib/audio/engine";
+
+  const STORE = "focus-noise-mix";
+  type Mix = Record<ChannelId, number>;
+  const mix = (partial: Partial<Mix>): Mix =>
+    Object.fromEntries(CHANNELS.map((id) => [id, partial[id] ?? 0])) as Mix;
+  const PRESETS: Record<string, Mix> = {
+    cafe: mix({ cafe: 70, brown: 15 }),
+    rainyCafe: mix({ cafe: 55, rain: 50, brown: 10 }),
+    deep: mix({ white: 12, brown: 60 }),
+    storm: mix({ rain: 85, thunder: 60, brown: 30 }),
+    forest: mix({ forest: 70, stream: 35, wind: 15 }),
+    seaside: mix({ ocean: 75, wind: 25 }),
+    cabin: mix({ fireplace: 65, roof: 45, wind: 20 }),
+    night: mix({ night: 50, stream: 20, wind: 15 }),
+    office: mix({ office: 65, fan: 25, pink: 15 }),
+    soft: mix({ pink: 50, rain: 25 }),
+  };
+
+  interface State {
+    vols: Record<ChannelId, number>;
+    muted: Record<ChannelId, boolean>;
+    master: number;
+    timer: number;
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-mixer]")!;
+  const i18n = JSON.parse(root.dataset.i18n || "{}") as Record<string, string>;
+  const playBtn = root.querySelector<HTMLButtonElement>("[data-play]")!;
+  const playLabel = root.querySelector<HTMLElement>("[data-play-label]")!;
+  const statusEl = root.querySelector<HTMLElement>("[data-status]")!;
+  const errorEl = root.querySelector<HTMLElement>("[data-error]")!;
+  const masterEl = root.querySelector<HTMLInputElement>("[data-master]")!;
+  const masterOut = root.querySelector<HTMLOutputElement>("[data-master-out]")!;
+  const countdownEl = root.querySelector<HTMLElement>("[data-countdown]")!;
+  const canvas = root.querySelector<HTMLCanvasElement>("[data-viz]")!;
+  const timerBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-timer]")];
+  const presetBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-preset]")];
+  const catBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-cat-filter]")];
+  const catSections = [...document.querySelectorAll<HTMLElement>("[data-cat]")];
+  const catCounts = [...document.querySelectorAll<HTMLElement>("[data-cat-on]")];
+  const cards = new Map<ChannelId, HTMLElement>();
+  document.querySelectorAll<HTMLElement>("[data-channel]").forEach((el) => {
+    cards.set(el.dataset.channel as ChannelId, el);
+  });
+
+  function defaults(): State {
+    return {
+      vols: { ...PRESETS.rainyCafe! },
+      muted: Object.fromEntries(CHANNELS.map((id) => [id, false])) as Record<ChannelId, boolean>,
+      master: 80,
+      timer: 0,
+    };
+  }
+  function load(): State {
+    const d = defaults();
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (raw && typeof raw === "object") {
+        for (const id of CHANNELS) {
+          const v = Number(raw.vols?.[id]);
+          if (Number.isFinite(v)) d.vols[id] = Math.max(0, Math.min(100, v));
+          d.muted[id] = raw.muted?.[id] === true;
+        }
+        const mv = Number(raw.master);
+        if (Number.isFinite(mv)) d.master = Math.max(0, Math.min(100, mv));
+        if ([0, 25, 50, 90].includes(Number(raw.timer))) d.timer = Number(raw.timer);
+      }
+    } catch {}
+    return d;
+  }
+  const state = load();
+  const save = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+    } catch {}
+  };
+
+  let engine: NoiseEngine | null = null;
+  let playing = false;
+  let busy = false;
+  let timerEnd = 0;
+  let timerFired = false;
+
+  const effective = (id: ChannelId) => (state.muted[id] ? 0 : state.vols[id] / 100);
+
+  function setRangeFill(input: HTMLInputElement) {
+    input.style.setProperty("--fill", `${input.value}%`);
+  }
+
+  function renderUI() {
+    masterEl.value = String(state.master);
+    masterOut.value = String(state.master);
+    setRangeFill(masterEl);
+    for (const id of CHANNELS) {
+      const card = cards.get(id)!;
+      const input = card.querySelector<HTMLInputElement>("[data-vol]")!;
+      input.value = String(state.vols[id]);
+      setRangeFill(input);
+      card.querySelector<HTMLOutputElement>("[data-vol-out]")!.value = String(state.vols[id]);
+      card.querySelector("[data-mute]")!.setAttribute("aria-pressed", String(state.muted[id]));
+      card.classList.toggle("is-muted", state.muted[id]);
+      card.classList.toggle("is-on", effective(id) > 0);
+    }
+    for (const b of timerBtns) b.setAttribute("aria-checked", String(Number(b.dataset.timer) === state.timer));
+    for (const b of presetBtns) {
+      const p = PRESETS[b.dataset.preset!]!;
+      const match = CHANNELS.every((id) => p[id] === state.vols[id] && !state.muted[id]);
+      b.setAttribute("aria-pressed", String(match));
+    }
+    for (const el of catCounts) {
+      const ids = [...document.querySelectorAll<HTMLElement>(`[data-cat="${el.dataset.catOn}"] [data-channel]`)].map(
+        (c) => c.dataset.channel as ChannelId,
+      );
+      const on = ids.filter((id) => effective(id) > 0).length;
+      el.textContent = String(on);
+      el.hidden = on === 0;
+    }
+  }
+
+  function setPlayingUI() {
+    playBtn.setAttribute("aria-pressed", String(playing));
+    root.classList.toggle("is-playing", playing);
+    document.documentElement.classList.toggle("fn-live", playing);
+    playLabel.textContent = busy ? i18n.preparing! : playing ? i18n.pause! : i18n.play!;
+    statusEl.textContent = busy ? "RENDER" : playing ? "LIVE" : "IDLE";
+    playBtn.disabled = busy;
+  }
+
+  function applyAll() {
+    if (!engine) return;
+    for (const id of CHANNELS) engine.setVolume(id, effective(id));
+    engine.setMaster(state.master / 100);
+  }
+
+  function armTimer() {
+    timerFired = false;
+    timerEnd = state.timer > 0 && playing ? Date.now() + state.timer * 60_000 : 0;
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    if (!timerEnd) {
+      countdownEl.hidden = true;
+      return;
+    }
+    const left = Math.max(0, timerEnd - Date.now());
+    const mm = Math.floor(left / 60000);
+    const ss = Math.floor((left % 60000) / 1000);
+    countdownEl.hidden = false;
+    countdownEl.textContent = `${i18n.timerLeft} ${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+    if (left === 0 && !timerFired && playing) {
+      timerFired = true;
+      void stop(10);
+    }
+  }
+
+  async function start() {
+    if (!isSupported()) {
+      errorEl.textContent = i18n.unsupported!;
+      errorEl.hidden = false;
+      return;
+    }
+    busy = true;
+    setPlayingUI();
+    try {
+      engine ??= new NoiseEngine();
+      applyAll();
+      const active = CHANNELS.filter((id) => effective(id) > 0);
+      await Promise.all(active.map((id) => engine!.ensure(id)));
+      await engine.play();
+      playing = true;
+    } catch (e) {
+      errorEl.textContent = String((e as Error)?.message || e);
+      errorEl.hidden = false;
+    } finally {
+      busy = false;
+      setPlayingUI();
+      armTimer();
+    }
+  }
+
+  async function stop(fade = 0.3) {
+    if (!engine || !playing) return;
+    playing = false;
+    timerEnd = 0;
+    updateCountdown();
+    setPlayingUI();
+    await engine.pause(fade);
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (busy) return;
+    if (playing) void stop();
+    else void start();
+  });
+
+  masterEl.addEventListener("input", () => {
+    state.master = Number(masterEl.value);
+    masterOut.value = masterEl.value;
+    setRangeFill(masterEl);
+    engine?.setMaster(state.master / 100);
+    save();
+  });
+
+  for (const [id, card] of cards) {
+    const input = card.querySelector<HTMLInputElement>("[data-vol]")!;
+    input.addEventListener("input", () => {
+      state.vols[id] = Number(input.value);
+      if (state.vols[id] > 0) state.muted[id] = false;
+      engine?.setVolume(id, effective(id));
+      renderUI();
+      save();
+    });
+    card.querySelector("[data-mute]")!.addEventListener("click", () => {
+      state.muted[id] = !state.muted[id];
+      engine?.setVolume(id, effective(id));
+      renderUI();
+      save();
+    });
+  }
+
+  for (const b of presetBtns) {
+    b.addEventListener("click", () => {
+      const p = PRESETS[b.dataset.preset!]!;
+      for (const id of CHANNELS) {
+        state.vols[id] = p[id];
+        state.muted[id] = false;
+      }
+      applyAll();
+      renderUI();
+      save();
+      if (!playing && !busy) void start();
+    });
+  }
+
+  for (const b of catBtns) {
+    b.addEventListener("click", () => {
+      const cat = b.dataset.catFilter!;
+      for (const x of catBtns) x.setAttribute("aria-pressed", String(x === b));
+      for (const s of catSections) s.hidden = cat !== "all" && s.dataset.cat !== cat;
+    });
+  }
+
+  document.querySelector("[data-reset]")?.addEventListener("click", () => {
+    for (const id of CHANNELS) {
+      state.vols[id] = 0;
+      state.muted[id] = false;
+    }
+    applyAll();
+    renderUI();
+    save();
+  });
+
+  for (const b of timerBtns) {
+    b.addEventListener("click", () => {
+      state.timer = Number(b.dataset.timer);
+      renderUI();
+      save();
+      armTimer();
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat) return;
+    const tgt = e.target as HTMLElement | null;
+    if (tgt && (tgt.tagName === "BUTTON" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+    if (tgt && tgt.tagName === "INPUT" && (tgt as HTMLInputElement).type !== "range") return;
+    e.preventDefault();
+    playBtn.click();
+  });
+
+  /* ---------- visualizer + meters ---------- */
+  const g2d = canvas.getContext("2d")!;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let freq: Uint8Array<ArrayBuffer> | null = null;
+  const BARS = 56;
+  const heights = new Float32Array(BARS);
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function draw(ts: number) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue("--accent").trim() || "#3b82f6";
+    const line = css.getPropertyValue("--viz-idle").trim() || "rgba(127,127,127,.25)";
+    g2d.clearRect(0, 0, w, h);
+
+    if (engine && playing) {
+      const an = engine.analyser;
+      if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount);
+      an.getByteFrequencyData(freq);
+    }
+    const nyq = engine ? engine.ctx.sampleRate / 2 : 24000;
+    const gap = Math.max(2, w / BARS * 0.38);
+    const bw = w / BARS - gap;
+    for (let i = 0; i < BARS; i++) {
+      let target: number;
+      if (engine && playing && freq) {
+        // log-spaced bands from 40 Hz to 14 kHz
+        const f0 = 40 * Math.pow(14000 / 40, i / BARS);
+        const f1 = 40 * Math.pow(14000 / 40, (i + 1) / BARS);
+        const a = Math.floor((f0 / nyq) * freq.length);
+        const b = Math.max(a + 1, Math.floor((f1 / nyq) * freq.length));
+        let s = 0;
+        for (let k = a; k < b; k++) s += freq[k]!;
+        target = s / (b - a) / 255;
+      } else {
+        target = reduced ? 0.06 : 0.05 + 0.035 * (1 + Math.sin(ts / 900 + i * 0.35));
+      }
+      heights[i] = heights[i]! + (target - heights[i]!) * 0.22;
+      const bh = Math.max(2, heights[i]! * h * 0.92);
+      const x = i * (bw + gap) + gap / 2;
+      g2d.fillStyle = playing ? accent : line;
+      g2d.globalAlpha = playing ? 0.35 + heights[i]! * 0.65 : 1;
+      g2d.fillRect(x, h - bh, bw, bh);
+    }
+    g2d.globalAlpha = 1;
+
+    for (const id of CHANNELS) {
+      const meter = cards.get(id)!.querySelector<HTMLElement>("[data-meter]")!;
+      const lv = engine && playing ? engine.level(id) : 0;
+      meter.style.transform = `scaleX(${lv.toFixed(3)})`;
+    }
+    if (timerEnd) updateCountdown();
+    requestAnimationFrame(draw);
+  }
+
+  // rAF pauses in background tabs; keep the timer honest there too.
+  setInterval(() => {
+    if (timerEnd) updateCountdown();
+  }, 1000);
+
+  renderUI();
+  setPlayingUI();
+  requestAnimationFrame(draw);
+</script>

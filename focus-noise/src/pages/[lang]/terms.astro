@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteConfig } from "../../../site.config";
+import { isLocale, loadMessages, t, tf } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return (siteConfig.locales || [])
+    .filter((l) => l !== siteConfig.defaultLocale && isLocale(l))
+    .map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang!;
+const messages = await loadMessages(lang);
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+const v = { brand: brandName, legal: siteConfig.legalName, law: siteConfig.governingLaw };
+---
+
+<BaseLayout title={t(messages, "legal.termsTitle")} locale={lang}>
+  <article class="legal wrap">
+    <h1>{t(messages, "legal.termsTitle")}</h1>
+    <p class="meta">{t(messages, "legal.revised")}: {siteConfig.lastUpdated}</p>
+    <p>{tf(messages, "legal.termsIntro", v)}</p>
+    <h2>{t(messages, "legal.termsS1Title")}</h2>
+    <p>{t(messages, "legal.termsS1Body")}</p>
+    <h2>{t(messages, "legal.termsS2Title")}</h2>
+    <p>{t(messages, "legal.termsS2Body")}</p>
+    <h2>{t(messages, "legal.termsS3Title")}</h2>
+    <p>{t(messages, "legal.termsS3Lead")}</p>
+    <ul>
+      <li>{t(messages, "legal.termsS3L1")}</li>
+      <li>{t(messages, "legal.termsS3L2")}</li>
+      <li>{t(messages, "legal.termsS3L3")}</li>
+      <li>{t(messages, "legal.termsS3L4")}</li>
+      <li>{t(messages, "legal.termsS3L5")}</li>
+    </ul>
+    <h2>{t(messages, "legal.termsS4Title")}</h2>
+    <p>{tf(messages, "legal.termsS4Body", v)}</p>
+    <h2>{t(messages, "legal.termsS5Title")}</h2>
+    <p>{t(messages, "legal.termsS5Body")}</p>
+    <h2>{t(messages, "legal.termsS6Title")}</h2>
+    <p>{t(messages, "legal.termsS6Body")}</p>
+    <h2>{t(messages, "legal.termsS7Title")}</h2>
+    <p>{t(messages, "legal.termsS7Body")}</p>
+    <h2>{t(messages, "legal.termsS8Title")}</h2>
+    <p>{t(messages, "legal.governingLaw") === "legal.governingLaw" ? siteConfig.governingLaw : t(messages, "legal.governingLaw")}</p>
+    <h2>{t(messages, "legal.termsS9Title")}</h2>
+    <p>{t(messages, "legal.termsS9Lead")}</p>
+    <ul>
+      <li>{t(messages, "legal.termsS9Eu")}</li>
+      <li>{t(messages, "legal.termsS9Ca")}</li>
+    </ul>
+  </article>
+</BaseLayout>

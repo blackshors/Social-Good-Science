@@ -1,0 +1,38 @@
+---
+import { siteConfig } from "../../site.config";
+import { localePrefix, t } from "../lib/i18n";
+
+interface Props {
+  locale?: string;
+  messages: Record<string, unknown>;
+}
+const { locale = siteConfig.defaultLocale, messages } = Astro.props;
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+const prefix = localePrefix(locale, siteConfig.defaultLocale);
+const links = [
+  { href: `${prefix}/about/`, key: "footer.about" },
+  { href: `${prefix}/terms/`, key: "footer.terms" },
+  { href: `${prefix}/publishing-terms/`, key: "footer.publishing" },
+  { href: `${prefix}/privacy/`, key: "footer.privacy" },
+  { href: `${prefix}/security/`, key: "footer.security" },
+];
+if (siteConfig.affiliateEnabled) {
+  links.push({ href: `${prefix}/affiliate/`, key: "footer.affiliate" });
+}
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav class="footer-grid" aria-label={t(messages, "footer.navLabel")}>
+      {links.map((l) => (
+        <a href={l.href}>{t(messages, l.key)}</a>
+      ))}
+      <button type="button" class="footer-cookie-prefs" data-cookie-prefs>
+        {t(messages, "legal.cookieBanner.prefs")}
+      </button>
+    </nav>
+    <p class="footer-copy">
+      © {new Date().getFullYear()} {brandName}. {siteConfig.contactEmail}
+    </p>
+  </div>
+</footer>

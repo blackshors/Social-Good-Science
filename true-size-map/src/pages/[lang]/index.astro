@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Home from "../../components/Home.astro";
+import { siteConfig } from "../../../site.config";
+import { isLocale, loadMessages, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  const locales = (siteConfig.locales || ["zh"]).filter((l) => l !== siteConfig.defaultLocale);
+  return locales.filter(isLocale).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang!;
+const messages = await loadMessages(lang);
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+---
+
+<BaseLayout title={brandName} locale={lang}>
+  <Home locale={lang} messages={messages} brand={brandName} />
+</BaseLayout>

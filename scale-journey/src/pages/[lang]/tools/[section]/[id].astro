@@ -1,0 +1,77 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import ComingSoon from "../../../../components/ComingSoon.astro";
+import { siteConfig } from "../../../../../site.config";
+import { isLocale, localePrefix } from "../../../../lib/i18n";
+import { getFeature, listFeatures } from "../../../../lib/features/registry";
+
+export function getStaticPaths() {
+  const locales = (siteConfig.locales || ["zh"]).filter((l) => l !== siteConfig.defaultLocale);
+  const paths = [];
+  for (const lang of locales.filter(isLocale)) {
+    for (const f of listFeatures()) {
+      paths.push({ params: { lang, section: f.section, id: f.id } });
+    }
+  }
+  return paths;
+}
+
+const lang = Astro.params.lang!;
+const feature = getFeature(Astro.params.section!, Astro.params.id!);
+if (!feature) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+
+const prefix = localePrefix(lang, siteConfig.defaultLocale);
+const ready = feature.status === "ready" && feature.enabled && feature.hasTool;
+---
+
+<BaseLayout title={feature.title} description={feature.description} locale={lang}>
+  <article class="wrap tool-page">
+    <p class="tool-page__crumb">
+      <a href={`${prefix}/`}>Home</a>
+      <span>/</span>
+      <span>{feature.section}</span>
+      <span>/</span>
+      <span>{feature.title}</span>
+    </p>
+    <header class="tool-page__head">
+      <h1>{feature.title}</h1>
+      {feature.description && <p class="tool-page__desc">{feature.description}</p>}
+    </header>
+    {
+      ready ? (
+        <div class="tool-mount" id="tool-mount" data-section={feature.section} data-id={feature.id} />
+      ) : (
+        <ComingSoon title={feature.title} />
+      )
+    }
+  </article>
+</BaseLayout>
+
+{
+  ready && (
+    <script>
+      import { loadTool } from "../../../../lib/features/load-tool";
+      const el = document.getElementById("tool-mount");
+      if (el) void loadTool(el.dataset.section || "", el.dataset.id || "", el);
+    </script>
+  )
+}
+
+<style>
+  .tool-page { padding: 1.5rem 0 3rem; }
+  .tool-page__crumb {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    font-size: 0.85rem; color: var(--muted); margin: 0 0 1rem;
+  }
+  .tool-page__head h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
+  }
+  .tool-page__desc { margin: 0 0 1rem; color: var(--muted); }
+  .tool-mount {
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 12px; padding: 1.25rem; min-height: 12rem;
+  }
+</style>

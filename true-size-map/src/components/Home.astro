@@ -1,0 +1,304 @@
+---
+import TrueSizeMap from "./TrueSizeMap.astro";
+import { t } from "../lib/i18n";
+import world from "../../public/data/world-110m.json";
+import { decodeCountries, mercK } from "../lib/truesize/geo";
+import { FACT_ROWS, OFFICIAL_AREA_KM2, PAIRS, sumArea } from "../lib/truesize/facts";
+
+interface Props {
+  locale: string;
+  messages: Record<string, unknown>;
+  brand: string;
+}
+const { locale, messages, brand } = Astro.props;
+const h = (k: string) => t(messages, `home.${k}`);
+const lats = [0, 20, 40, 50, 60, 70, 80];
+const lang = locale === "zh" ? "zh-CN" : locale;
+const nf = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+const nf1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+const nfC = new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 2 });
+const km2 = (a: number) => `${nfC.format(a)} km²`;
+const dn = new Intl.DisplayNames([lang], { type: "region" });
+const NAME_OVERRIDE: Record<string, Record<string, string>> = { en: { CD: "DR Congo" } };
+const nfR = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nameOf = (a2: string) => {
+  const o = NAME_OVERRIDE[locale]?.[a2];
+  if (o) return o;
+  try {
+    return dn.of(a2) || a2;
+  } catch {
+    return a2;
+  }
+};
+const joiner = locale === "zh" ? "、" : " + ";
+
+/* facts table: published area + centroid latitude measured from the shipped boundaries */
+const countries = decodeCountries(world as never);
+/** area-weighted centroid latitude of the largest polygon, via cylindrical equal-area (x = lon, y = sin lat) */
+function centroidLat(polys: [number, number][][][]): number {
+  let best = { a: 0, y: 0 };
+  for (const p of polys) {
+    const ring = p[0]!;
+    let a = 0;
+    let cy = 0;
+    let prev = ring[0]![0];
+    const pts = ring.map(([lo, la]) => {
+      while (lo - prev > 180) lo -= 360;
+      while (lo - prev < -180) lo += 360;
+      prev = lo;
+      return [lo, Math.sin((la * Math.PI) / 180)] as const;
+    });
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i]!;
+      const [x2, y2] = pts[(i + 1) % pts.length]!;
+      const cr = x1 * y2 - x2 * y1;
+      a += cr;
+      cy += (y1 + y2) * cr;
+    }
+    if (Math.abs(a) > Math.abs(best.a)) best = { a, y: cy / (3 * a) };
+  }
+  return (Math.asin(Math.max(-1, Math.min(1, best.y))) * 180) / Math.PI;
+}
+const anchor = new Map(countries.map((c) => [c.a2, centroidLat(c.polygons)]));
+const factRows = FACT_ROWS.filter((a2) => anchor.has(a2)).map((a2) => {
+  const lat = anchor.get(a2)!;
+  const real = OFFICIAL_AREA_KM2[a2]!;
+  const inf = mercK(lat) ** 2;
+  return { a2, name: nameOf(a2), lat, real, inf, drawn: real * inf };
+});
+const maxReal = Math.max(...factRows.map((r) => r.real));
+const maxDrawn = Math.max(...factRows.map((r) => r.drawn));
+const drawnRank = [...factRows].sort((a, b) => b.drawn - a.drawn).map((r) => r.a2);
+const latFmt = (lat: number) => `${nf1.format(Math.abs(lat))}°${lat >= 0 ? "N" : "S"}`;
+
+/* suggested pairs */
+const pairs = PAIRS.map((p) => {
+  const big = sumArea(p.big);
+  const small = sumArea(p.small);
+  return {
+    key: p.key,
+    bigName: p.big.map(nameOf).join(joiner),
+    smallName: p.small.map(nameOf).join(joiner),
+    big,
+    small,
+    ratio: big / small,
+  };
+});
+const steps = [1, 2, 3, 4];
+const rows = lats.map((lat) => {
+  const k = 1 / Math.cos((lat * Math.PI) / 180);
+  return { lat, lin: nf.format(k), area: nf.format(k * k), w: Math.min(100, (k * k * 100) / 33.2) };
+});
+---
+
+<section class="hero">
+  <div class="wrap hero__inner">
+    <p class="eyebrow"><span class="eyebrow__pulse" aria-hidden="true"></span>{h("eyebrow")}</p>
+    <h1 class="hero__title">{h("titleA")} <span class="hero__accent">{h("titleB")}</span></h1>
+    <p class="hero__lead">{h("lead")}</p>
+    <ul class="facts">
+      <li><b>{h("f1Num")}</b><span>{h("f1Label")}</span></li>
+      <li><b>{h("f2Num")}</b><span>{h("f2Label")}</span></li>
+      <li><b>{h("f3Num")}</b><span>{h("f3Label")}</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="app-sec" id="map">
+  <div class="wrap">
+    <TrueSizeMap locale={locale} messages={messages} brand={brand} />
+    <ol class="steps" aria-label={h("stepsLabel")}>
+      {
+        steps.map((i) => (
+          <li class="step">
+            <span class="step__n">{i}</span>
+            <div>
+              <b>{h(`step${i}T`)}</b>
+              <span>{h(`step${i}D`)}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="pairs wrap" aria-labelledby="pairs-title">
+  <div class="sec-head sec-head--row">
+    <div>
+      <p class="eyebrow">{h("pairsEyebrow")}</p>
+      <h2 id="pairs-title" class="sec-title">{h("pairsTitle")}</h2>
+    </div>
+    <p class="sec-lead">{h("pairsLead")}</p>
+  </div>
+  <div class="pair-grid">
+    {
+      pairs.map((p) => (
+        <button type="button" class="pair" data-tsm-preset={p.key}>
+          <span class="pair__ratio">
+            <b>×{nfR.format(p.ratio)}</b>
+          </span>
+          <span class="pair__title">{h(`pairs.${p.key}.t`)}</span>
+          <span class="pair__desc">{h(`pairs.${p.key}.d`)}</span>
+          <span class="pair__bars" aria-hidden="true">
+            <i style="width:100%"></i>
+            <i style={`width:${Math.max(3, (p.small / p.big) * 100).toFixed(1)}%`}></i>
+          </span>
+          <span class="pair__nums">
+            <span>{p.bigName}<em>{km2(p.big)}</em></span>
+            <span>{p.smallName}<em>{km2(p.small)}</em></span>
+          </span>
+          <span class="pair__go">{h("pairsGo")} →</span>
+        </button>
+      ))
+    }
+  </div>
+</section>
+
+<section class="facts-sec wrap" aria-labelledby="facts-title" data-facts>
+  <div class="sec-head sec-head--row">
+    <div>
+      <p class="eyebrow">{h("factsEyebrow")}</p>
+      <h2 id="facts-title" class="sec-title">{h("factsTitle")}</h2>
+    </div>
+    <div class="seg" role="group" aria-label={h("factsSortLabel")}>
+      <button type="button" class="seg__btn is-on" data-sort="real" aria-pressed="true">{h("factsSortReal")}</button>
+      <button type="button" class="seg__btn" data-sort="drawn" aria-pressed="false">{h("factsSortDrawn")}</button>
+    </div>
+  </div>
+  <p class="sec-lead sec-lead--wide">{h("factsLead")}</p>
+  <div class="ftable-wrap">
+    <table class="ftable">
+      <thead>
+        <tr>
+          <th class="ftable__rank">#</th>
+          <th>{h("factsCountry")}</th>
+          <th class="ftable__num">{h("factsReal")}</th>
+          <th class="ftable__bar" aria-hidden="true"></th>
+          <th class="ftable__num">{h("factsLat")}</th>
+          <th class="ftable__num">{h("factsInf")}</th>
+          <th class="ftable__num">{h("factsDrawn")}</th>
+          <th><span class="sr-only">{h("factsAdd")}</span></th>
+        </tr>
+      </thead>
+      <tbody data-facts-body>
+        {
+          factRows.map((r, i) => (
+            <tr
+              data-a2={r.a2}
+              data-rank-real={i}
+              data-rank-drawn={drawnRank.indexOf(r.a2)}
+              data-w-real={((r.real / maxReal) * 100).toFixed(1)}
+              data-w-drawn={((r.drawn / maxDrawn) * 100).toFixed(1)}
+            >
+              <td class="ftable__rank" data-rank>{i + 1}</td>
+              <td class="ftable__name">{r.name}</td>
+              <td class="ftable__num"><b>{km2(r.real)}</b></td>
+              <td class="ftable__bar" aria-hidden="true">
+                <i style={`width:${((r.real / maxReal) * 100).toFixed(1)}%`}></i>
+              </td>
+              <td class="ftable__num">{latFmt(r.lat)}</td>
+              <td class="ftable__num" data-hot={r.inf >= 4 ? "1" : undefined}>×{nf.format(r.inf)}</td>
+              <td class="ftable__num">{km2(r.drawn)}</td>
+              <td>
+                <button type="button" class="ftable__add" data-tsm-add={r.a2} aria-label={`${h("factsAdd")}: ${r.name}`}>
+                  +
+                </button>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="ftable__src">{h("factsSource")}</p>
+</section>
+
+<section class="how wrap" aria-labelledby="how-title">
+  <div class="sec-head">
+    <p class="eyebrow">{h("howEyebrow")}</p>
+    <h2 id="how-title" class="sec-title">{h("howTitle")}</h2>
+  </div>
+  <div class="how-grid">
+    {
+      [1, 2, 3].map((i) => (
+        <article class="card">
+          <span class="card__idx">0{i}</span>
+          <h3>{h(`how${i}Title`)}</h3>
+          <p>{h(`how${i}Body`)}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="scale">
+    <div class="scale__copy">
+      <h3>{h("scaleTitle")}</h3>
+      <p>{h("scaleBody")}</p>
+      <p class="formula"><code>k = sec φ</code><code>A′ / A = sec² φ</code></p>
+    </div>
+    <table class="scale__table">
+      <thead>
+        <tr><th>{h("scaleLat")}</th><th>{h("scaleLin")}</th><th>{h("scaleArea")}</th><th class="scale__bar-h" aria-hidden="true"></th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <td>{r.lat}°</td>
+              <td>×{r.lin}</td>
+              <td><b>×{r.area}</b></td>
+              <td class="scale__bar-c" aria-hidden="true"><i style={`width:${Math.max(2, r.w)}%`}></i></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="faq wrap" aria-labelledby="faq-title">
+  <div class="sec-head">
+    <p class="eyebrow">FAQ</p>
+    <h2 id="faq-title" class="sec-title">{h("faqTitle")}</h2>
+  </div>
+  <div class="faq__list">
+    {
+      [1, 2, 3, 4, 5, 6].map((i) => (
+        <details class="faq__item">
+          <summary>{h(`q${i}`)}</summary>
+          <p>{h(`a${i}`)}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const sec = document.querySelector<HTMLElement>("[data-facts]");
+  const body = sec?.querySelector<HTMLElement>("[data-facts-body]");
+  if (sec && body) {
+    const btns = sec.querySelectorAll<HTMLButtonElement>("[data-sort]");
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        const key = b.dataset.sort === "drawn" ? "drawn" : "real";
+        btns.forEach((x) => {
+          const on = x === b;
+          x.classList.toggle("is-on", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+        const rows = [...body.querySelectorAll<HTMLTableRowElement>("tr")];
+        const rk = key === "drawn" ? "rankDrawn" : "rankReal";
+        rows.sort((a, c) => Number(a.dataset[rk]) - Number(c.dataset[rk]));
+        rows.forEach((r, i) => {
+          body.appendChild(r);
+          const n = r.querySelector("[data-rank]");
+          if (n) n.textContent = String(i + 1);
+          const bar = r.querySelector<HTMLElement>(".ftable__bar i");
+          if (bar) bar.style.width = `${key === "drawn" ? r.dataset.wDrawn : r.dataset.wReal}%`;
+        });
+        sec.dataset.mode = key;
+      }),
+    );
+  }
+</script>

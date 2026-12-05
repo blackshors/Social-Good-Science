@@ -1,0 +1,172 @@
+---
+import { localePrefix, t } from "../lib/i18n";
+import { siteConfig } from "../../site.config";
+
+interface Props {
+  locale?: string;
+  messages: Record<string, unknown>;
+}
+const { locale = siteConfig.defaultLocale, messages } = Astro.props;
+const prefix = localePrefix(locale, siteConfig.defaultLocale);
+const privacyHref = `${prefix}/privacy/`;
+const umamiId =
+  "umamiWebsiteId" in siteConfig
+    ? String((siteConfig as { umamiWebsiteId?: string }).umamiWebsiteId || "")
+    : "";
+const umamiUrl =
+  "umamiScriptUrl" in siteConfig
+    ? String(
+        (siteConfig as { umamiScriptUrl?: string }).umamiScriptUrl ||
+          "https://umami.openbasegames.online/script.js",
+      )
+    : "https://umami.openbasegames.online/script.js";
+---
+
+<div
+  id="cookie-banner"
+  class="cookie-banner"
+  role="dialog"
+  aria-labelledby="cookie-banner-title"
+  aria-describedby="cookie-banner-body"
+  hidden
+  data-cookie-banner
+>
+  <div class="cookie-banner__inner wrap">
+    <div class="cookie-banner__copy">
+      <p id="cookie-banner-title" class="cookie-banner__title">
+        {t(messages, "legal.cookieBanner.title")}
+      </p>
+      <p id="cookie-banner-body" class="cookie-banner__body">
+        {t(messages, "legal.cookieBanner.body")}
+        {" "}
+        <a href={privacyHref}>{t(messages, "legal.cookieBanner.privacyLink")}</a>
+      </p>
+    </div>
+    <div class="cookie-banner__actions">
+      <button type="button" class="cookie-btn cookie-btn--ghost" data-cookie-choice="necessary">
+        {t(messages, "legal.cookieBanner.necessary")}
+      </button>
+      <button type="button" class="cookie-btn cookie-btn--ghost" data-cookie-choice="rejected">
+        {t(messages, "legal.cookieBanner.reject")}
+      </button>
+      <button type="button" class="cookie-btn cookie-btn--primary" data-cookie-choice="all">
+        {t(messages, "legal.cookieBanner.acceptAll")}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Accept-all CTA: fixed high-contrast colors, independent of skin vars
+     (some skins lack --text/--bg, which made the button look disabled).
+     Selector specificity (0,2,0+) beats per-site .cookie-btn--primary. */
+  .cookie-banner .cookie-btn--primary {
+    background: var(--cookie-cta-bg, #111827);
+    color: var(--cookie-cta-fg, #ffffff);
+    border: 1px solid var(--cookie-cta-bg, #111827);
+    font-weight: 600;
+    opacity: 1;
+    filter: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  .cookie-banner .cookie-btn--primary:hover {
+    background: var(--cookie-cta-bg-hover, #1f2937);
+    border-color: var(--cookie-cta-bg-hover, #1f2937);
+    opacity: 1;
+  }
+  html[data-theme="dark"] .cookie-banner .cookie-btn--primary,
+  html.dark .cookie-banner .cookie-btn--primary {
+    background: var(--cookie-cta-bg-dark, #f9fafb);
+    color: var(--cookie-cta-fg-dark, #111827);
+    border-color: var(--cookie-cta-bg-dark, #f9fafb);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+  html[data-theme="dark"] .cookie-banner .cookie-btn--primary:hover,
+  html.dark .cookie-banner .cookie-btn--primary:hover {
+    background: var(--cookie-cta-bg-dark-hover, #e5e7eb);
+    border-color: var(--cookie-cta-bg-dark-hover, #e5e7eb);
+  }
+  .cookie-banner .cookie-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>
+
+<script
+  is:inline
+  define:vars={{ umamiId, umamiUrl }}
+>
+  (function () {
+    var KEY = "toolhub-cookie-consent";
+    var banner = document.querySelector("[data-cookie-banner]");
+    var loaded = false;
+
+    function readConsent() {
+      try {
+        return localStorage.getItem(KEY) || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function writeConsent(value) {
+      try {
+        localStorage.setItem(KEY, value);
+      } catch (e) {}
+    }
+
+    function loadUmami() {
+      if (loaded || !umamiId) return;
+      if (document.querySelector('script[data-toolhub-umami="1"]')) {
+        loaded = true;
+        return;
+      }
+      var s = document.createElement("script");
+      s.defer = true;
+      s.src = umamiUrl;
+      s.setAttribute("data-website-id", umamiId);
+      s.setAttribute("data-toolhub-umami", "1");
+      document.head.appendChild(s);
+      loaded = true;
+    }
+
+    function hideBanner() {
+      if (banner) banner.hidden = true;
+    }
+
+    function showBanner() {
+      if (banner) banner.hidden = false;
+    }
+
+    function applyConsent(value) {
+      if (value === "all") loadUmami();
+      hideBanner();
+    }
+
+    var current = readConsent();
+    if (current === "all" || current === "necessary" || current === "rejected") {
+      applyConsent(current);
+    } else {
+      showBanner();
+    }
+
+    if (banner) {
+      banner.addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-cookie-choice]") : null;
+        if (!btn) return;
+        var choice = btn.getAttribute("data-cookie-choice");
+        if (choice !== "all" && choice !== "necessary" && choice !== "rejected") return;
+        writeConsent(choice);
+        applyConsent(choice);
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      var open = e.target && e.target.closest ? e.target.closest("[data-cookie-prefs]") : null;
+      if (!open) return;
+      e.preventDefault();
+      showBanner();
+    });
+  })();
+</script>

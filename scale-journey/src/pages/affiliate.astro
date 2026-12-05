@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../../site.config";
+import { loadMessages, t } from "../lib/i18n";
+
+const locale = siteConfig.defaultLocale;
+const messages = await loadMessages(locale);
+const a = siteConfig.affiliate;
+const enabled = siteConfig.affiliateEnabled === true;
+
+if (!enabled) {
+  Astro.response.status = 404;
+}
+---
+
+{
+  enabled ? (
+    <BaseLayout title={t(messages, "legal.affiliateTitle")} locale={locale}>
+      <article class="legal wrap">
+        <h1>{t(messages, "legal.affiliateTitle")}</h1>
+        <p class="meta">把 {siteConfig.brandName} 推荐给需要它的人，按约定赚取佣金。</p>
+
+        <h2>合作要点</h2>
+        <ul>
+          <li>佣金比例：{a.commissionRate}（具体计佣事件以获批协议为准）</li>
+          <li>Cookie：{a.cookieDays} 天 · 归因：{a.attribution}</li>
+          <li>起付门槛：{a.minPayout}</li>
+          <li>不计佣（示例）：{a.exclusions.join("、")}</li>
+        </ul>
+
+        <h2>四步开始</h2>
+        <ol>
+          <li>申请：前往「关于我们」页查看联系方式，说明受众与推广方式</li>
+          <li>审核：我们将在数个工作日内回复</li>
+          <li>推广：使用获批联盟链接</li>
+          <li>结算：达到起付门槛后按周期支付</li>
+        </ol>
+
+        <h2>适合谁</h2>
+        <ul>
+          <li>工具评测与教程创作者</li>
+          <li>开发者 / 生产力社群运营者</li>
+          <li>邮件通讯与内容作者</li>
+        </ul>
+
+        <h2>常见问题</h2>
+        <p><strong>如何申请？</strong> 请前往「关于我们」页查看联系方式。</p>
+        <p><strong>本页是否最终协议？</strong> 否——数值与禁止行为以获批书面协议为准。</p>
+      </article>
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="Not Found" locale={locale}>
+      <article class="legal wrap">
+        <h1>404</h1>
+        <p class="meta">页面不存在。</p>
+      </article>
+    </BaseLayout>
+  )
+}

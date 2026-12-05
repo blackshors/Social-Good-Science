@@ -1,0 +1,7 @@
+Toolhub site fonts (SIL Open Font License 1.1) — free for commercial use.
+
+- IBM Plex Sans / IBM Plex Mono — IBM Corp. (OFL)
+- Noto Sans SC — Google / Adobe (OFL)
+
+Files vendored from @fontsource packages for local static hosting.
+Do NOT load fonts from Google Fonts CDN at runtime.

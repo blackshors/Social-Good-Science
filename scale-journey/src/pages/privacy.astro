@@ -1,0 +1,146 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../../site.config";
+import { loadMessages, t, tf } from "../lib/i18n";
+
+const locale = siteConfig.defaultLocale;
+const messages = await loadMessages(locale);
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+const retention = siteConfig.retention ?? {
+  accessLogsDays: 30,
+  analyticsDays: 90,
+  emailListDaysAfterUnsub: 30,
+  accountAfterCloseDays: 30,
+  backupDays: 30,
+  paymentYears: 7,
+};
+const v = {
+  brand: brandName,
+  legal: siteConfig.legalName,
+  law: siteConfig.governingLaw,
+  accessLogsDays: String(retention.accessLogsDays),
+  analyticsDays: String(retention.analyticsDays),
+  emailListDays: String(retention.emailListDaysAfterUnsub),
+  accountAfterCloseDays: String(retention.accountAfterCloseDays),
+  backupDays: String(retention.backupDays),
+  paymentYears: String(retention.paymentYears),
+};
+const extras = siteConfig.privacyExtras ?? [];
+---
+
+<BaseLayout title={t(messages, "legal.privacyTitle")} locale={locale}>
+  <article class="legal wrap">
+    <h1>{t(messages, "legal.privacyTitle")}</h1>
+    <p class="meta">{t(messages, "legal.revised")}：{siteConfig.lastUpdated}</p>
+    <p>{tf(messages, "legal.privacyIntro", v)}</p>
+
+    <h2>{t(messages, "legal.privacyMinTitle")}</h2>
+    <p>{t(messages, "legal.privacyMinLead")}</p>
+    <ul>
+      <li>{t(messages, "legal.privacyMinL1")}</li>
+      <li>{t(messages, "legal.privacyMinL2")}</li>
+      <li>{t(messages, "legal.privacyMinL3")}</li>
+    </ul>
+    <p>{t(messages, "legal.privacyMinBody")}</p>
+
+    <h2>{t(messages, "legal.privacyS1Title")}</h2>
+    <ul>
+      <li>{t(messages, "legal.privacyS1L1")}</li>
+      <li>{t(messages, "legal.privacyS1L2")}</li>
+      <li>{t(messages, "legal.privacyS1L3")}</li>
+      <li>{t(messages, "legal.privacyS1L4")}</li>
+    </ul>
+
+    <h2>{t(messages, "legal.privacyS2Title")}</h2>
+    <ul>
+      <li>{t(messages, "legal.privacyS2L1")}</li>
+      <li>{t(messages, "legal.privacyS2L2")}</li>
+      <li>{t(messages, "legal.privacyS2L3")}</li>
+      <li>{t(messages, "legal.privacyS2L4")}</li>
+    </ul>
+
+    <h2>{t(messages, "legal.privacyCookieTitle")}</h2>
+    <p>{t(messages, "legal.privacyCookieBody")}</p>
+
+    <h2>{t(messages, "legal.privacyS3Title")}</h2>
+    <p>{t(messages, "legal.privacyS3Body")}</p>
+
+    <h2>{t(messages, "legal.privacyRetainTitle")}</h2>
+    <p>{t(messages, "legal.privacyRetainLead")}</p>
+    <div class="legal-table-wrap">
+      <table class="legal-table">
+        <thead>
+          <tr>
+            <th>{t(messages, "legal.privacyRetainHCat")}</th>
+            <th>{t(messages, "legal.privacyRetainHDays")}</th>
+            <th>{t(messages, "legal.privacyRetainHNote")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR1Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR1Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR1Note")}</td>
+          </tr>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR2Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR2Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR2Note")}</td>
+          </tr>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR3Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR3Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR3Note")}</td>
+          </tr>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR4Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR4Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR4Note")}</td>
+          </tr>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR5Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR5Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR5Note")}</td>
+          </tr>
+          <tr>
+            <td>{t(messages, "legal.privacyRetainR6Cat")}</td>
+            <td>{tf(messages, "legal.privacyRetainR6Days", v)}</td>
+            <td>{t(messages, "legal.privacyRetainR6Note")}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>{t(messages, "legal.privacyS5Title")}</h2>
+    <p>{t(messages, "legal.privacyS5Body")}</p>
+
+    <h2>{t(messages, "legal.privacyS6Title")}</h2>
+    <p>{t(messages, "legal.privacyS6Body")}</p>
+
+    <h2>{t(messages, "legal.privacyGdprTitle")}</h2>
+    <p>{tf(messages, "legal.privacyGdprBody", v)}</p>
+
+    <h2>{t(messages, "legal.privacyCcpaTitle")}</h2>
+    <p>{t(messages, "legal.privacyCcpaBody")}</p>
+
+    <h2>{t(messages, "legal.privacyS7Title")}</h2>
+    <p>{t(messages, "legal.privacyS7Body")}</p>
+
+    <h2>{t(messages, "legal.privacyS8Title")}</h2>
+    <p>{t(messages, "legal.privacyS8Body")}</p>
+
+    <h2>{t(messages, "legal.privacySiteExtraTitle")}</h2>
+    {
+      extras.length > 0 ? (
+        extras.map((block) => (
+          <div class="legal-extra">
+            {block.title ? <h3 class="legal-sub">{block.title}</h3> : null}
+            <p>{block.body}</p>
+          </div>
+        ))
+      ) : (
+        <p>{t(messages, "legal.privacySiteExtraEmpty")}</p>
+      )
+    }
+  </article>
+</BaseLayout>

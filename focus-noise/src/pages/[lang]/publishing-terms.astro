@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { siteConfig } from "../../../site.config";
+import { isLocale, loadMessages, t } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return (siteConfig.locales || [])
+    .filter((l) => l !== siteConfig.defaultLocale && isLocale(l))
+    .map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang!;
+const messages = await loadMessages(lang);
+---
+
+<BaseLayout title={t(messages, "legal.publishingTitle")} locale={lang}>
+  <article class="legal wrap">
+    <h1>{t(messages, "legal.publishingTitle")}</h1>
+    <p class="meta">{t(messages, "legal.revised")}: {siteConfig.lastUpdated}</p>
+    <h2>{t(messages, "legal.pubScopeTitle")}</h2>
+    <p>{t(messages, "legal.pubScopeBody")}</p>
+    <h2>{t(messages, "legal.pubRespTitle")}</h2>
+    <p>{t(messages, "legal.pubRespBody")}</p>
+    <h2>{t(messages, "legal.pubLicenseTitle")}</h2>
+    <p>{t(messages, "legal.pubLicenseBody")}</p>
+    <h2>{t(messages, "legal.pubModTitle")}</h2>
+    <p>{t(messages, "legal.pubModBody")}</p>
+  </article>
+</BaseLayout>

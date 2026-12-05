@@ -1,0 +1,130 @@
+---
+import { t } from "../lib/i18n";
+
+interface Props {
+  locale: string;
+  messages: Record<string, unknown>;
+  brand: string;
+}
+const { locale, messages, brand } = Astro.props;
+const app = (messages.app ?? {}) as Record<string, string>;
+const a = (k: string) => t(messages, `app.${k}`);
+const presets = ["p1", "p2", "p3", "p4", "p5"];
+---
+
+<div
+  class="tsm"
+  data-tsm
+  data-locale={locale}
+  data-brand={brand}
+  data-i18n={JSON.stringify(app)}
+>
+  <div class="map-shell">
+    <svg class="map" data-map role="application" aria-label={a("mapLabel")} tabindex="0">
+      <defs>
+        <pattern id="tsm-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" class="map-dot"></circle>
+        </pattern>
+        <radialGradient id="tsm-vignette" cx="50%" cy="45%" r="75%">
+          <stop offset="55%" stop-color="var(--map-bg)" stop-opacity="0"></stop>
+          <stop offset="100%" stop-color="var(--map-bg)" stop-opacity=".85"></stop>
+        </radialGradient>
+      </defs>
+      <rect class="map-bg" width="100%" height="100%"></rect>
+      <rect width="100%" height="100%" fill="url(#tsm-dots)"></rect>
+      <g data-vp>
+        <g data-grat></g>
+        <g data-base></g>
+        <g data-ovl></g>
+      </g>
+      <rect width="100%" height="100%" fill="url(#tsm-vignette)" pointer-events="none"></rect>
+      <g data-amb class="amb-layer" pointer-events="none" aria-hidden="true"></g>
+      <g data-grat-labels pointer-events="none"></g>
+      <g data-labels pointer-events="none"></g>
+    </svg>
+
+    <p class="map-loading" data-loading>{a("loading")}</p>
+
+    <aside class="panel" aria-label={a("panelLabel")}>
+      <div class="search">
+        <svg class="search__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input
+          type="search"
+          class="search__input"
+          data-search
+          placeholder={a("searchPh")}
+          aria-label={a("searchLabel")}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="tsm-results"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="search__kbd">↵</kbd>
+        <ul class="results" id="tsm-results" role="listbox" data-results hidden></ul>
+      </div>
+
+      <div class="panel__sec">
+        <p class="panel__label">{a("presetsTitle")}</p>
+        <div class="presets">
+          {presets.map((p) => <button type="button" class="chip" data-preset={p}>{a(p)}</button>)}
+        </div>
+      </div>
+
+      <div class="panel__sec panel__sec--grow">
+        <div class="panel__row">
+          <p class="panel__label">{a("listTitle")}</p>
+          <span class="panel__count" data-count>0/8</span>
+        </div>
+        <p class="panel__empty" data-empty>{a("empty")}</p>
+        <ul class="items" data-list></ul>
+        <div class="cmp" data-compare hidden></div>
+      </div>
+
+      <div class="panel__foot">
+        <button type="button" class="btn btn--primary" data-card>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+          {a("card")}
+        </button>
+        <button type="button" class="btn btn--ghost" data-copy-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>
+          {a("copyLink")}
+        </button>
+      </div>
+    </aside>
+
+    <div class="tools" role="toolbar" aria-label={a("toolsLabel")}>
+      <button type="button" class="tool" data-zoom-in title={a("zoomIn")} aria-label={a("zoomIn")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+      <button type="button" class="tool" data-zoom-out title={a("zoomOut")} aria-label={a("zoomOut")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>
+      </button>
+      <span class="tools__sep" aria-hidden="true"></span>
+      <button type="button" class="tool" data-fit title={a("fit")} aria-label={a("fit")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+      </button>
+      <button type="button" class="tool" data-world title={a("world")} aria-label={a("world")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+      </button>
+      <button type="button" class="tool" data-clear title={a("clear")} aria-label={a("clear")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+      </button>
+    </div>
+
+    <div class="hud">
+      <span class="hud__dot" aria-hidden="true"></span>
+      <span>{a("hint")}</span>
+    </div>
+
+    <div class="tip" data-tip hidden></div>
+    <p class="status" data-status role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+  import { mountTrueSize } from "../lib/truesize/app";
+  const root = document.querySelector<HTMLElement>("[data-tsm]");
+  if (root) mountTrueSize(root);
+</script>

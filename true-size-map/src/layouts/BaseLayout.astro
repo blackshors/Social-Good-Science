@@ -1,0 +1,517 @@
+---
+import Footer from "../components/Footer.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import { siteConfig } from "../../site.config";
+import { localePrefix, loadMessages, switchLocalePath, t } from "../lib/i18n";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  locale?: string;
+}
+const locale = Astro.props.locale || siteConfig.defaultLocale;
+const messages = await loadMessages(locale);
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+const description =
+  Astro.props.description || t(messages, "brand.tagline") || siteConfig.tagline;
+const fullTitle =
+  Astro.props.title === brandName || Astro.props.title === siteConfig.brandName
+    ? brandName
+    : `${Astro.props.title} · ${brandName}`;
+const prefix = localePrefix(locale, siteConfig.defaultLocale);
+const allLocales = siteConfig.locales?.length
+  ? siteConfig.locales
+  : [siteConfig.defaultLocale];
+/** 母语标签（Languages 下拉）；禁止写含糊「中文」 */
+const localeLabels: Record<string, string> = {
+  zh: "简体中文",
+  "zh-CN": "简体中文",
+  "zh-TW": "繁體中文",
+  en: "English",
+  ja: "日本語",
+  ko: "한국어",
+  fr: "Français",
+  ru: "Русский",
+  vi: "Tiếng Việt",
+};
+const currentPath = Astro.url.pathname;
+const localeOptions = allLocales.map((code) => ({
+  code,
+  label: localeLabels[code] || code,
+  href: switchLocalePath(currentPath, code, siteConfig.defaultLocale, allLocales),
+}));
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark" data-theme-pref="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        try {
+          var pref = localStorage.getItem("toolhub-theme");
+          if (pref !== "dark" && pref !== "light" && pref !== "system") pref = "dark";
+          var resolved = pref;
+          if (pref === "system") {
+            resolved =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          }
+          document.documentElement.setAttribute("data-theme", resolved);
+          document.documentElement.setAttribute("data-theme-pref", pref);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+          document.documentElement.setAttribute("data-theme-pref", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap site-header-row">
+        <a class="brand" href={`${prefix}/`}>
+          <img class="brand__logo" src="/favicon.svg" width="28" height="28" alt="" />
+          <span class="brand__name">{brandName}</span>
+        </a>
+        <div class="header-controls">
+          <!-- Languages 下拉（禁止原生 select） -->
+          <div class="lang-wrap">
+            <button
+              type="button"
+              class="ctrl ctrl-icon"
+              id="locale-menu-btn"
+              data-locale-menu-btn
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="locale-menu"
+              title="更改语言"
+            >
+              <svg class="lang-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10M14 18h6"
+                ></path>
+              </svg>
+              <span class="sr-only">更改语言</span>
+            </button>
+            <div class="lang-menu" id="locale-menu" role="menu" hidden data-locale-menu>
+              {
+                localeOptions.map((o) => (
+                  <button
+                    type="button"
+                    class="lang-item"
+                    role="menuitemradio"
+                    aria-checked={o.code === locale ? "true" : "false"}
+                    data-href={o.href}
+                    data-code={o.code}
+                  >
+                    <span>{o.label}</span>
+                    <svg
+                      class="lang-check"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M20 6 9 17l-5-5"
+                      ></path>
+                    </svg>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- 三态玻璃主题：深色 / 浅色 / 系统 -->
+          <div
+            class="theme-glass"
+            id="theme-glass"
+            role="group"
+            aria-label="切换主题"
+            data-theme-glass
+            data-theme="dark"
+          >
+            <span class="theme-glass-thumb" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="theme-glass-opt"
+              data-theme-value="dark"
+              aria-label="深色"
+              title="深色"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" class="theme-glass-pixels" aria-hidden="true">
+                <rect x="10.4" y="3.2" width="2" height="2" rx=".35"></rect>
+                <rect x="12.6" y="3.2" width="2" height="2" rx=".35"></rect>
+                <rect x="8.2" y="5.4" width="2" height="2" rx=".35"></rect>
+                <rect x="14.8" y="5.4" width="2" height="2" rx=".35"></rect>
+                <rect x="6" y="7.6" width="2" height="2" rx=".35"></rect>
+                <rect x="16.2" y="7.6" width="2" height="2" rx=".35"></rect>
+                <rect x="6" y="9.8" width="2" height="2" rx=".35"></rect>
+                <rect x="16.2" y="9.8" width="2" height="2" rx=".35"></rect>
+                <rect x="6" y="12" width="2" height="2" rx=".35"></rect>
+                <rect x="14.8" y="12" width="2" height="2" rx=".35"></rect>
+                <rect x="8.2" y="14.2" width="2" height="2" rx=".35"></rect>
+                <rect x="12.6" y="14.2" width="2" height="2" rx=".35"></rect>
+                <rect x="10.4" y="16.4" width="2" height="2" rx=".35"></rect>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="theme-glass-opt"
+              data-theme-value="light"
+              aria-label="浅色"
+              title="浅色"
+              aria-pressed="true"
+            >
+              <svg viewBox="0 0 24 24" class="theme-glass-pixels" aria-hidden="true">
+                <rect x="11" y="2" width="2" height="2" rx=".35"></rect>
+                <rect x="5.2" y="5.2" width="2" height="2" rx=".35"></rect>
+                <rect x="16.8" y="5.2" width="2" height="2" rx=".35"></rect>
+                <rect x="9" y="8" width="6" height="6" rx=".5"></rect>
+                <rect x="2" y="11" width="2" height="2" rx=".35"></rect>
+                <rect x="20" y="11" width="2" height="2" rx=".35"></rect>
+                <rect x="5.2" y="16.8" width="2" height="2" rx=".35"></rect>
+                <rect x="16.8" y="16.8" width="2" height="2" rx=".35"></rect>
+                <rect x="11" y="20" width="2" height="2" rx=".35"></rect>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="theme-glass-opt"
+              data-theme-value="system"
+              aria-label="系统"
+              title="系统"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" class="theme-glass-pixels" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="1"></rect>
+                <rect x="5" y="6" width="14" height="8" rx=".2" opacity=".35"></rect>
+                <rect x="9" y="17" width="6" height="2" rx=".35"></rect>
+                <rect x="7" y="19.5" width="10" height="1.5" rx=".3"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} messages={messages} />
+    <CookieBanner locale={locale} messages={messages} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+
+        function mqDark() {
+          return window.matchMedia("(prefers-color-scheme: dark)");
+        }
+        function resolveTheme(pref) {
+          if (pref === "system") return mqDark().matches ? "dark" : "light";
+          return pref === "dark" ? "dark" : "light";
+        }
+        function applyThemePref(pref) {
+          if (pref !== "dark" && pref !== "light" && pref !== "system") pref = "dark";
+          var resolved = resolveTheme(pref);
+          root.setAttribute("data-theme", resolved);
+          root.setAttribute("data-theme-pref", pref);
+          var glass = document.querySelector("[data-theme-glass]");
+          if (glass) glass.setAttribute("data-theme", pref);
+          document.querySelectorAll("[data-theme-value]").forEach(function (btn) {
+            var on = btn.getAttribute("data-theme-value") === pref;
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          try {
+            localStorage.setItem("toolhub-theme", pref);
+          } catch (e) {}
+        }
+
+        var initial = root.getAttribute("data-theme-pref") || "dark";
+        applyThemePref(initial);
+
+        document.querySelectorAll("[data-theme-value]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            applyThemePref(btn.getAttribute("data-theme-value"));
+          });
+        });
+
+        try {
+          mqDark().addEventListener("change", function () {
+            if (root.getAttribute("data-theme-pref") === "system") applyThemePref("system");
+          });
+        } catch (e) {}
+
+        /* Languages menu */
+        var langBtn = document.querySelector("[data-locale-menu-btn]");
+        var langMenu = document.querySelector("[data-locale-menu]");
+        function openLang() {
+          if (!langMenu || !langBtn) return;
+          langMenu.hidden = false;
+          langMenu.classList.add("is-open");
+          langBtn.setAttribute("aria-expanded", "true");
+        }
+        function closeLang() {
+          if (!langMenu || !langBtn) return;
+          langMenu.classList.remove("is-open");
+          langMenu.hidden = true;
+          langBtn.setAttribute("aria-expanded", "false");
+        }
+        if (langBtn && langMenu) {
+          langBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (langBtn.getAttribute("aria-expanded") === "true") closeLang();
+            else openLang();
+          });
+          langMenu.addEventListener("click", function (e) {
+            var item = e.target && e.target.closest ? e.target.closest(".lang-item") : null;
+            if (!item) return;
+            var href = item.getAttribute("data-href");
+            if (href) location.assign(href);
+          });
+          document.addEventListener("click", function (e) {
+            if (!langBtn.contains(e.target) && !langMenu.contains(e.target)) closeLang();
+          });
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") closeLang();
+          });
+        }
+
+        function isEditable(el) {
+          if (!el || !el.closest) return false;
+          return !!el.closest(
+            'input, textarea, select, [contenteditable="true"], .pdf-input, .pdf-pre',
+          );
+        }
+        document.addEventListener("copy", function (e) {
+          if (isEditable(e.target)) return;
+          e.preventDefault();
+        });
+        document.addEventListener("cut", function (e) {
+          if (isEditable(e.target)) return;
+          e.preventDefault();
+        });
+        document.addEventListener("contextmenu", function (e) {
+          if (isEditable(e.target)) return;
+          e.preventDefault();
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ctrl-icon {
+    width: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .lang-wrap {
+    position: relative;
+  }
+
+  .lang-menu {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    min-width: 8.5rem;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 24px 70px -24px color-mix(in srgb, var(--ink) 28%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--surface) 90%, transparent);
+    z-index: 60;
+    display: none;
+  }
+  .lang-menu.is-open {
+    display: block;
+    animation: toolhub-lang-pop 0.16s ease-out;
+  }
+  @keyframes toolhub-lang-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .lang-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+  }
+  .lang-item:hover {
+    background: var(--surface-hover);
+  }
+  .lang-item .lang-check {
+    margin-left: auto;
+    opacity: 0;
+    flex-shrink: 0;
+  }
+  .lang-item[aria-checked="true"] .lang-check {
+    opacity: 1;
+  }
+
+  /* 三态玻璃主题 */
+  .theme-glass {
+    --toggle-light: var(--theme-warning, #c9780a);
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 6.375rem;
+    height: 2.375rem;
+    padding: 2px;
+    gap: 0;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: color-mix(in srgb, var(--surface-2) 72%, var(--bg));
+    box-shadow:
+      inset 0 2px 4px color-mix(in srgb, var(--ink) 12%, transparent),
+      0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent);
+    isolation: isolate;
+    flex-shrink: 0;
+  }
+  .theme-glass[data-theme="dark"],
+  .theme-glass[data-theme="system"] {
+    --toggle-light: var(--accent);
+  }
+
+  .theme-glass-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.75rem;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--bg) 90%, var(--ink));
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--surface) 94%, transparent),
+      color-mix(in srgb, var(--surface) 68%, transparent)
+    );
+    box-shadow:
+      inset 0 1px 1px color-mix(in srgb, var(--ink) 8%, transparent),
+      0 3px 7px color-mix(in srgb, var(--ink) 20%, transparent);
+    transform: translateX(32px);
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1.35, 0.36, 1),
+      background-color 0.24s;
+    z-index: 0;
+  }
+  .theme-glass[data-theme="dark"] .theme-glass-thumb {
+    transform: translateX(0);
+  }
+  .theme-glass[data-theme="light"] .theme-glass-thumb {
+    transform: translateX(32px);
+  }
+  .theme-glass[data-theme="system"] .theme-glass-thumb {
+    transform: translateX(64px);
+  }
+  .theme-glass-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border-bottom: 2px solid var(--toggle-light);
+    box-shadow:
+      0 3px 7px color-mix(in srgb, var(--toggle-light) 48%, transparent),
+      inset 0 -4px 7px color-mix(in srgb, var(--toggle-light) 18%, transparent);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .theme-glass-opt {
+    position: relative;
+    z-index: 1;
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.2s,
+      background 0.15s;
+  }
+  .theme-glass-opt:hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .theme-glass-opt[aria-pressed="true"] {
+    color: var(--ink);
+  }
+  .theme-glass-pixels {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: currentColor;
+    overflow: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-glass-thumb,
+    .theme-glass-thumb::after,
+    .theme-glass-opt,
+    .lang-menu.is-open {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

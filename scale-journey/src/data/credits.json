@@ -1,0 +1,266 @@
+{
+  "water-molecule": {
+    "file": "Water molecule 3D.svg",
+    "artist": "Dbc334; Jynto",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Water_molecule_3D.svg"
+  },
+  "buckyball": {
+    "file": "Buckminsterfullerene-perspective-3D-balls.png",
+    "artist": "Benjah-bmm27",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Buckminsterfullerene-perspective-3D-balls.png"
+  },
+  "dna-width": {
+    "file": "DNA Overview.png",
+    "artist": "Michael Ströck (mstroeck)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:DNA_Overview.png"
+  },
+  "hemoglobin": {
+    "file": "1GZX Haemoglobin.png",
+    "artist": "Zephyris",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:1GZX_Haemoglobin.png"
+  },
+  "ribosome": {
+    "file": "Ecoli 70S ribosome pair vs gentamicin.png",
+    "artist": "Dcrjsr",
+    "license": "CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Ecoli_70S_ribosome_pair_vs_gentamicin.png"
+  },
+  "influenza-virus": {
+    "file": "EM of influenza virus.jpg",
+    "artist": "Cynthia Goldsmith / CDC",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:EM_of_influenza_virus.jpg"
+  },
+  "sars-cov-2": {
+    "file": "Novel Coronavirus SARS-CoV-2.jpg",
+    "artist": "NIAID-RML",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Novel_Coronavirus_SARS-CoV-2.jpg"
+  },
+  "e-coli": {
+    "file": "EscherichiaColi NIAID.jpg",
+    "artist": "NIAID",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:E._coli_Bacteria_(7316101966).jpg"
+  },
+  "red-blood-cell": {
+    "file": "Redbloodcells.jpg",
+    "artist": "Bruce Wetzel & Harry Schaefer, NCI",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Redbloodcells.jpg"
+  },
+  "tardigrade": {
+    "file": "SEM image of Milnesium tardigradum in active state - journal.pone.0045682.g001-2.png",
+    "artist": "Schokraie E. et al. (2012), PLoS ONE",
+    "license": "CC BY 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:SEM_image_of_Milnesium_tardigradum_in_active_state_-_journal.pone.0045682.g001-2.png"
+  },
+  "honeybee": {
+    "file": "Apis mellifera carnica drone aborning.jpg",
+    "artist": "Richard Bartz",
+    "license": "CC BY-SA 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Apis_mellifera_carnica_drone_aborning.jpg"
+  },
+  "house-cat": {
+    "file": "Cat poster 1.jpg",
+    "artist": "Alvesgaspar et al.",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Cat_poster_1.jpg"
+  },
+  "human": {
+    "file": "Da Vinci Vitruve Luc Viatour.jpg",
+    "artist": "Leonardo da Vinci",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg"
+  },
+  "blue-whale": {
+    "file": "Blue Whale 001 noaa body color.jpg",
+    "artist": "NOAA Fisheries",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Blue_Whale_001_noaa_body_color.jpg"
+  },
+  "boeing-747": {
+    "file": "Thai Airways International Boeing 747-4D7 HS-TGP MUC 2015 03.jpg",
+    "artist": "Julian Herzog (Website)",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Thai_Airways_International_Boeing_747-4D7_HS-TGP_MUC_2015_03.jpg"
+  },
+  "eiffel-tower": {
+    "file": "Tour Eiffel Wikimedia Commons.jpg",
+    "artist": "Benh LIEU SONG",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg"
+  },
+  "mount-everest": {
+    "file": "Everest kalapatthar.jpg",
+    "artist": "Pavel Novak",
+    "license": "CC BY-SA 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Everest_kalapatthar.jpg"
+  },
+  "lhc-ring": {
+    "file": "CERN LHC Tunnel1.jpg",
+    "artist": "Julian Herzog (Website)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:CERN_LHC_Tunnel1.jpg"
+  },
+  "neutron-star": {
+    "file": "Artist's Illustration of Neutron Star (2009-cassio-more-2 - neutron).jpg",
+    "artist": "NASA/CXC/M. Weiss",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Artist%27s_Illustration_of_Neutron_Star_(2009-cassio-more-2_-_neutron).jpg"
+  },
+  "grand-canyon": {
+    "file": "Grand Canyon view from Pima Point 2010.jpg",
+    "artist": "Chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_view_from_Pima_Point_2010.jpg"
+  },
+  "moon": {
+    "file": "FullMoon2010.jpg",
+    "artist": "Gregory H. Revera",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg"
+  },
+  "mars": {
+    "file": "OSIRIS Mars true color.jpg",
+    "artist": "ESA & MPS for OSIRIS Team",
+    "license": "CC BY-SA 3.0 igo",
+    "url": "https://commons.wikimedia.org/wiki/File:OSIRIS_Mars_true_color.jpg"
+  },
+  "earth": {
+    "file": "The Earth seen from Apollo 17.jpg",
+    "artist": "NASA/Apollo 17 crew; taken by either Harrison Schmitt or Ron Evans",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg"
+  },
+  "jupiter": {
+    "file": "Jupiter and its shrunken Great Red Spot.jpg",
+    "artist": "NASA, ESA, and A. Simon (Goddard Space Flight Center)",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg"
+  },
+  "saturn": {
+    "file": "Saturn during Equinox.jpg",
+    "artist": "NASA / JPL / Space Science Institute",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg"
+  },
+  "sun": {
+    "file": "The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+    "artist": "NASA/SDO (AIA)",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg"
+  },
+  "sgr-a": {
+    "file": "A view of the Milky Way supermassive black hole Sagittarius A* in polarised light (eso2406a).jpg",
+    "artist": "EHT Collaboration",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:A_view_of_the_Milky_Way_supermassive_black_hole_Sagittarius_A*_in_polarised_light_(eso2406a).jpg"
+  },
+  "betelgeuse": {
+    "file": "Betelgeuse captured by ALMA.jpg",
+    "artist": "ALMA (ESO/NAOJ/NRAO)/E. O’Gorman/P. Kervella",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Betelgeuse_captured_by_ALMA.jpg"
+  },
+  "oort-cloud": {
+    "file": "Rubin Oort Cloud and Kuiper Belt Illustration (rubin-Oort-Cloud-and-Kuiper-Belt).jpg",
+    "artist": "RubinObs/NOIRLab/SLAC/NSF/DOE/AURA",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Rubin_Oort_Cloud_and_Kuiper_Belt_Illustration_(rubin-Oort-Cloud-and-Kuiper-Belt).jpg"
+  },
+  "proxima": {
+    "file": "New shot of Proxima Centauri, our nearest neighbour.jpg",
+    "artist": "ESA/Hubble & NASA",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:New_shot_of_Proxima_Centauri,_our_nearest_neighbour.jpg"
+  },
+  "pillars": {
+    "file": "Pillars of creation 2014 HST WFC3-UVIS full-res denoised.jpg",
+    "artist": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA)",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg"
+  },
+  "crab-nebula": {
+    "file": "Crab Nebula.jpg",
+    "artist": "NASA, ESA, J. Hester and A. Loll (Arizona State University)",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg"
+  },
+  "orion-nebula": {
+    "file": "Orion Nebula - Hubble 2006 mosaic 18000.jpg",
+    "artist": "NASA, ESA, M. Robberto (STScI/ESA)",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Orion_Nebula_-_Hubble_2006_mosaic_18000.jpg"
+  },
+  "omega-centauri": {
+    "file": "Omega Centauri by ESO.jpg",
+    "artist": "ESO",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Omega_Centauri_by_ESO.jpg"
+  },
+  "lmc": {
+    "file": "Large Magellanic Cloud.jpg",
+    "artist": "ESA/NASA/JPL-Caltech/STScI",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Large_Magellanic_Cloud.jpg"
+  },
+  "andromeda-distance": {
+    "file": "Andromeda Galaxy (with h-alpha).jpg",
+    "artist": "Adam Evans",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg"
+  },
+  "virgo-cluster": {
+    "file": "Cluster of galaxies in Virgo (noao-virgo).jpg",
+    "artist": "NOIRLab/NSF/AURA",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Cluster_of_galaxies_in_Virgo_(noao-virgo).jpg"
+  },
+  "laniakea": {
+    "file": "Laniakea with Galaktika.jpg",
+    "artist": "Ivanov",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Laniakea_with_Galaktika.jpg"
+  },
+  "observable-universe": {
+    "file": "Observable Universe with Measurements 01.png",
+    "artist": "Andrew Z. Colvin",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Observable_Universe_with_Measurements_01.png"
+  },
+  "golf-ball": {
+    "file": "Golf ball.jpg",
+    "artist": "Lotus Head (cropped by Yarl)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Golf_ball.jpg"
+  },
+  "local-group": {
+    "file": "Local Group.svg",
+    "artist": "Richard Powell",
+    "license": "CC BY-SA 2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:Local_Group.svg"
+  },
+  "ant": {
+    "file": "Red forest ant (Formica rufa) on an alfalfa flower (Medicago sativa).jpg",
+    "artist": "Foraminifera1991",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Red_forest_ant_(Formica_rufa)_on_an_alfalfa_flower_(Medicago_sativa).jpg"
+  },
+  "burj-khalifa": {
+    "file": "Burj Khalifa (16260269606).jpg",
+    "artist": "Laika ac",
+    "license": "CC BY-SA 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg"
+  },
+  "milky-way": {
+    "file": "Artist's impression of the Milky Way (updated - annotated).jpg",
+    "artist": "NASA/JPL-Caltech/ESO/R. Hurt",
+    "license": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File:Artist%27s_impression_of_the_Milky_Way_(updated_-_annotated).jpg"
+  }
+}

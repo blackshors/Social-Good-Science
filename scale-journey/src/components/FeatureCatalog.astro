@@ -1,0 +1,662 @@
+---
+import { listFeatures, listSections } from "../lib/features/registry";
+import { localePrefix } from "../lib/i18n";
+import { siteConfig } from "../../site.config";
+import { toolIconSvg, groupIconSvg } from "../lib/tools/tool-icons";
+
+interface Props {
+  locale?: string;
+}
+const locale = Astro.props.locale || siteConfig.defaultLocale;
+const prefix = localePrefix(locale, siteConfig.defaultLocale);
+const sections = listSections();
+const features = listFeatures();
+
+const GROUP_ORDER = [
+  "页面批量",
+  "页面编辑",
+  "标注水印",
+  "文件处理",
+  "安全签名",
+  "内容深度",
+  "自动化其它",
+  "进阶能力",
+  "工具",
+];
+
+
+
+function groupsOf(section: string) {
+  const list = features.filter((f) => f.section === section);
+  const map = new Map<string, typeof list>();
+  for (const f of list) {
+    const g = f.group || "工具";
+    const arr = map.get(g) || [];
+    arr.push(f);
+    map.set(g, arr);
+  }
+  return [...map.entries()].sort((a, b) => {
+    const ia = GROUP_ORDER.indexOf(a[0]);
+    const ib = GROUP_ORDER.indexOf(b[0]);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a[0].localeCompare(b[0], "zh");
+  });
+}
+
+const primarySection = sections[0]?.section || "pdf";
+const groups = groupsOf(primarySection);
+const sid = (name: string) => `g-${encodeURIComponent(name).replace(/%/g, "")}`;
+---
+
+{
+  sections.length === 0 ? (
+    <section class="wrap catalog-empty">
+      <p>暂无登记工具。</p>
+    </section>
+  ) : (
+    <div class="app-shell" data-toolbox>
+      <aside class="app-sider" data-sider>
+        <div class="app-sider__top">
+          <button type="button" class="app-sider__toggle" data-sider-toggle aria-label="展开/收起侧栏" title="展开/收起">
+            ☰
+          </button>
+          <span class="app-sider__title">导航</span>
+        </div>
+
+        <div class="app-sider__body">
+          <nav class="app-sider__nav" aria-label="工具分类">
+            {groups.map(([group], i) => (
+              <button
+                type="button"
+                class:list={["sider-item", i === 0 && "is-on"]}
+                data-sider-item={group}
+                data-target={`#${sid(group)}`}
+              >
+                <span class="sider-item__ico" aria-hidden="true" set:html={groupIconSvg(group)} />
+                <span class="sider-item__txt">{group}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div class="app-sider__sub" data-sider-sub>
+            {groups.map(([group, items], i) => (
+              <div
+                class:list={["sider-sub", i === 0 && "is-on"]}
+                data-sider-subpanel={group}
+              >
+                <p class="sider-sub__head">{group}</p>
+                {items.map((f) =>
+                  f.status === "coming" ? (
+                    <button type="button" class="sider-sub__link is-coming" data-coming-open>
+                      <span class="sider-sub__ico" set:html={toolIconSvg(f.id, f.title)} />
+                      <span>{f.title}</span>
+                    </button>
+                  ) : (
+                    <a class="sider-sub__link" href={`${prefix}${f.href}`}>
+                      <span class="sider-sub__ico" set:html={toolIconSvg(f.id, f.title)} />
+                      <span>{f.title}</span>
+                    </a>
+                  ),
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      <div class="app-main">
+      <div class="app-main__inner">
+        {groups.map(([group, items]) => (
+          <section class="cat-box" id={sid(group)} data-cat={group}>
+            <header class="cat-box__head">
+              <span class="cat-box__ico" aria-hidden="true" set:html={groupIconSvg(group)} />
+              <h2 class="cat-box__title">{group}</h2>
+              <span class="cat-box__meta">
+                {items.filter((x) => x.status === "ready").length}/{items.length}
+              </span>
+            </header>
+            <div class="cat-box__grid">
+              {items.map((f) =>
+                f.status === "coming" ? (
+                  <button type="button" class="tool-chip is-coming" data-coming-open>
+                    <span class="tool-chip__ico" set:html={toolIconSvg(f.id, f.title)} />
+                    <span class="tool-chip__name">{f.title}</span>
+                    <span class="tool-chip__badge">即将上线</span>
+                  </button>
+                ) : (
+                  <a class="tool-chip" href={`${prefix}${f.href}`}>
+                    <span class="tool-chip__ico" set:html={toolIconSvg(f.id, f.title)} />
+                    <span class="tool-chip__name">{f.title}</span>
+                  </a>
+                ),
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
+      </div>
+
+      <dialog class="coming-dlg" data-coming-dialog>
+        <form method="dialog" class="coming-dlg__box">
+          <p class="coming-dlg__badge">即将上线</p>
+          <p class="coming-dlg__text">该功能即将上线，敬请期待。</p>
+          <button type="submit" class="coming-dlg__ok">知道了</button>
+        </form>
+      </dialog>
+    </div>
+  )
+}
+
+<script>
+  const root = document.querySelector("[data-toolbox]");
+  if (root) {
+    const sider = root.querySelector("[data-sider]") as HTMLElement | null;
+    const dialog = root.querySelector("[data-coming-dialog]") as HTMLDialogElement | null;
+    const toggle = root.querySelector("[data-sider-toggle]");
+    let activeGroup = "";
+    let hoverSider = false;
+    let lockSpy = false;
+    let lockTimer = 0;
+
+    const syncCollapsedClass = () => {
+      root.classList.toggle("is-collapsed", !!sider?.classList.contains("is-collapsed"));
+      document.documentElement.classList.toggle(
+        "sider-collapsed",
+        !!sider?.classList.contains("is-collapsed"),
+      );
+    };
+
+    try {
+      if (sider && localStorage.getItem("toolhub-sider") === "1") {
+        sider.classList.add("is-collapsed");
+      }
+    } catch {}
+    syncCollapsedClass();
+
+    toggle?.addEventListener("click", () => {
+      if (!sider) return;
+      sider.classList.toggle("is-collapsed");
+      syncCollapsedClass();
+      try {
+        localStorage.setItem(
+          "toolhub-sider",
+          sider.classList.contains("is-collapsed") ? "1" : "0",
+        );
+      } catch {}
+    });
+
+    const setActive = (group: string) => {
+      if (!group || group === activeGroup) return;
+      activeGroup = group;
+      root.querySelectorAll("[data-sider-item]").forEach((el) => {
+        el.classList.toggle("is-on", el.getAttribute("data-sider-item") === group);
+      });
+      root.querySelectorAll("[data-sider-subpanel]").forEach((el) => {
+        el.classList.toggle("is-on", el.getAttribute("data-sider-subpanel") === group);
+      });
+      root.querySelectorAll("[data-cat]").forEach((el) => {
+        el.classList.toggle("is-active", el.getAttribute("data-cat") === group);
+      });
+    };
+
+    const scrollToGroup = (group: string) => {
+      const item = root.querySelector(`[data-sider-item="${group}"]`);
+      const target = item?.getAttribute("data-target");
+      const el = target ? document.querySelector(target) : null;
+      if (!el) return;
+      lockSpy = true;
+      window.clearTimeout(lockTimer);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      lockTimer = window.setTimeout(() => {
+        lockSpy = false;
+      }, 500);
+    };
+
+    sider?.addEventListener("mouseenter", () => {
+      hoverSider = true;
+    });
+    sider?.addEventListener("mouseleave", () => {
+      hoverSider = false;
+    });
+
+    // 悬停只切子栏高亮，不滚动 —— 避免与 scroll spy 互抢导致抖动
+    root.querySelectorAll("[data-sider-item]").forEach((item) => {
+      const group = item.getAttribute("data-sider-item") || "";
+      item.addEventListener("mouseenter", () => setActive(group));
+      item.addEventListener("click", () => {
+        setActive(group);
+        scrollToGroup(group);
+      });
+    });
+
+    const cats = [...root.querySelectorAll("[data-cat]")];
+    let spyRaf = 0;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (lockSpy || hoverSider) return;
+        if (spyRaf) return;
+        spyRaf = requestAnimationFrame(() => {
+          spyRaf = 0;
+          let current = cats[0]?.getAttribute("data-cat") || "";
+          for (const el of cats) {
+            if (el.getBoundingClientRect().top <= 110) {
+              current = el.getAttribute("data-cat") || current;
+            }
+          }
+          if (current) setActive(current);
+        });
+      },
+      { passive: true },
+    );
+
+    if (cats[0]) setActive(cats[0].getAttribute("data-cat") || "");
+
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest?.("[data-coming-open]") || !dialog) return;
+      e.preventDefault();
+      dialog.showModal?.();
+    });
+  }
+</script>
+
+<style is:global>
+  .catalog-empty {
+    padding: 1rem 0 2rem;
+    color: var(--muted);
+  }
+
+  :root {
+    --sider-w: 320px;
+    --header-h: 3.65rem;
+  }
+  html.sider-collapsed {
+    --sider-w: 76px;
+  }
+
+  .app-shell {
+    position: relative;
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  /* 左侧固定全高，可收放；宽度变化只改 CSS 变量，主区用 padding 让位 */
+  .app-sider {
+    position: fixed;
+    left: 0;
+    top: var(--header-h);
+    bottom: 0;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    width: var(--sider-w);
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 1px 0 0 transparent;
+    transition: width 0.18s ease;
+  }
+
+  .app-sider__top {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+    height: 3rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-sider__toggle {
+    width: 2.15rem;
+    height: 2.15rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .app-sider__title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .app-sider.is-collapsed .app-sider__title {
+    display: none;
+  }
+
+  .app-sider__body {
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr);
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .app-sider.is-collapsed .app-sider__body {
+    grid-template-columns: 1fr;
+  }
+
+  .app-sider__nav {
+    overflow: auto;
+    padding: 0.5rem;
+    border-right: 1px solid var(--line);
+  }
+  .app-sider.is-collapsed .app-sider__nav {
+    border-right: 0;
+  }
+
+  .sider-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0 0 0.2rem;
+    padding: 0.65rem 0.55rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sider-item:hover {
+    background: var(--surface-hover);
+  }
+  .sider-item.is-on {
+    background: var(--accent);
+    color: var(--on-accent, #fff);
+  }
+  html[data-theme="dark"] .sider-item.is-on {
+    color: var(--on-accent, #042f2e);
+  }
+  .sider-item__ico {
+    width: 1.4rem;
+    text-align: center;
+    flex-shrink: 0;
+    font-size: 1.05rem;
+  }
+  .app-sider.is-collapsed .sider-item {
+    justify-content: center;
+    padding-inline: 0.35rem;
+  }
+  .app-sider.is-collapsed .sider-item__txt {
+    display: none;
+  }
+
+  .app-sider__sub {
+    overflow: auto;
+    padding: 0.45rem 0.5rem;
+    background: var(--bg-elevated);
+  }
+  
+  /* 主题自适应滚动条（禁裸系统粗条） */
+  .app-sider__nav,
+  .app-sider__sub {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent;
+  }
+  .app-sider__nav::-webkit-scrollbar,
+  .app-sider__sub::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .app-sider__nav::-webkit-scrollbar-track,
+  .app-sider__sub::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .app-sider__nav::-webkit-scrollbar-thumb,
+  .app-sider__sub::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--accent) 50%, var(--line));
+    border-radius: 999px;
+  }
+  .app-sider__nav::-webkit-scrollbar-thumb:hover,
+  .app-sider__sub::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
+.app-sider.is-collapsed .app-sider__sub {
+    display: none;
+  }
+  .sider-sub {
+    display: none;
+    flex-direction: column;
+    gap: 0.08rem;
+  }
+  .sider-sub.is-on {
+    display: flex;
+  }
+  .sider-sub__head {
+    margin: 0.15rem 0 0.45rem;
+    padding: 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .sider-sub__link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    padding: 0.4rem 0.45rem;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .sider-sub__ico {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+  .sider-sub__ico :global(svg) {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .sider-sub__link:hover {
+    background: var(--surface-hover);
+    color: var(--accent-ink);
+  }
+  .sider-sub__link.is-coming {
+    color: var(--muted);
+  }
+
+  .app-main {
+    margin-left: var(--sider-w);
+    min-width: 0;
+    transition: margin-left 0.18s ease;
+  }
+  .app-main__inner {
+    width: min(1100px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 1.15rem 0 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  /* 同页分类：实线框 */
+  .cat-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.15rem;
+    scroll-margin-top: 4.5rem;
+  }
+  .cat-box.is-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-soft);
+  }
+  .cat-box__head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .cat-box__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .cat-box__meta {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .cat-box__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.55rem;
+  }
+
+  .tool-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    font: inherit;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tool-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .tool-chip.is-coming {
+    opacity: 0.85;
+  }
+  .tool-chip__ico {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+  }
+  .tool-chip__ico :global(svg),
+  .tool-chip__ico svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+  .tool-chip__name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .tool-chip__badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 0.62rem;
+    font-weight: 650;
+    padding: 0.08rem 0.3rem;
+    border-radius: 4px;
+    background: var(--badge-muted-bg);
+    color: var(--badge-muted-fg);
+  }
+
+  .coming-dlg {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .coming-dlg::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+  }
+  .coming-dlg__box {
+    width: min(22rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: center;
+  }
+  .coming-dlg__badge {
+    display: inline-block;
+    margin: 0 0 0.7rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: var(--badge-muted-bg);
+    color: var(--badge-muted-fg);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .coming-dlg__text {
+    margin: 0 0 1rem;
+    color: var(--ink);
+  }
+  .coming-dlg__ok {
+    min-height: 2.35rem;
+    padding: 0.4rem 1.1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--on-accent, #fff);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  html[data-theme="dark"] .coming-dlg__ok {
+    color: var(--on-accent, #042f2e);
+  }
+
+  body:has(.app-sider) .home-strip {
+    margin-left: var(--sider-w);
+    transition: margin-left 0.18s ease;
+  }
+
+  @media (max-width: 860px) {
+    :root,
+    html.sider-collapsed {
+      --sider-w: 0px;
+    }
+    .app-sider {
+      position: static;
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .app-sider__body {
+      grid-template-columns: 1fr;
+    }
+    .app-sider__sub {
+      display: none !important;
+    }
+    .app-sider.is-collapsed .sider-item__txt {
+      display: inline;
+    }
+    .app-sider__nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-right: 0;
+      max-height: 14rem;
+    }
+    .app-main {
+      margin-left: 0;
+    }
+    body:has(.app-sider) .home-strip {
+      margin-left: 0;
+    }
+  }
+</style>

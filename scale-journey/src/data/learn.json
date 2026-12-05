@@ -1,0 +1,80 @@
+{
+  "zh": {
+    "readTitle": "怎样读懂“10 的幂”",
+    "readBody": [
+      "画布顶部的读数 10ⁿ 米表示当前视野的宽度。n 每增加 1，视野就放大 10 倍；从 10⁰（1 米，大约一个人张开双臂）到 10³ 就是 1 公里，到 10⁷ 已经和地球一样宽。",
+      "因为尺度跨度太大，这里使用对数刻度：滑块上相邻两格之间不是相差固定的米数，而是相差固定的倍数。普朗克长度到可观测宇宙相差约 62 个数量级，也就是 1 后面跟 62 个零。",
+      "在非常大的尺度上，天文学家改用光年（光一年走过的距离，约 9.46 × 10¹⁵ 米）和天文单位（日地距离，约 1.5 × 10¹¹ 米），在小尺度上则用纳米、皮米、飞米这些国际单位制前缀。"
+    ],
+    "prefixTitle": "常用单位与前缀",
+    "prefixes": [
+      ["fm", "飞米", "10⁻¹⁵ m", "质子大小"],
+      ["pm", "皮米", "10⁻¹² m", "原子核到原子之间"],
+      ["nm", "纳米", "10⁻⁹ m", "分子、DNA 宽度"],
+      ["µm", "微米", "10⁻⁶ m", "细菌、细胞"],
+      ["mm", "毫米", "10⁻³ m", "蚂蚁、沙粒"],
+      ["km", "千米", "10³ m", "山峰、城市"],
+      ["AU", "天文单位", "1.5 × 10¹¹ m", "日地距离"],
+      ["ly", "光年", "9.46 × 10¹⁵ m", "恒星间距离"],
+      ["Mly", "百万光年", "9.46 × 10²¹ m", "星系间距离"]
+    ],
+    "measureTitle": "每个尺度是怎么量出来的",
+    "measureLead": "没有哪把尺子能从夸克量到宇宙。科学家在每一段尺度上换用不同的方法，并让相邻方法互相校准，这套方法链常被称为“距离阶梯”。",
+    "measures": [
+      ["10⁻¹⁹ – 10⁻¹⁵ m", "粒子对撞与散射", "用高能电子或质子轰击目标，根据碎片的散射角度推算质子半径或给出夸克尺寸的上限。"],
+      ["10⁻¹⁰ – 10⁻⁸ m", "X 射线衍射与冷冻电镜", "X 射线的波长与原子间距相当，衍射图样能还原分子结构；冷冻电镜则可直接拍到蛋白质和病毒的三维形状。"],
+      ["10⁻⁷ – 10⁻⁴ m", "光学与电子显微镜", "光学显微镜受光波长限制，极限约 200 纳米；更小的病毒和细胞结构要靠电子显微镜。"],
+      ["10⁻³ – 10⁴ m", "直尺、激光测距与卫星定位", "日常尺度用尺子和激光测距仪，山高与地形则用 GNSS 卫星定位和雷达测绘，精度可达厘米级。"],
+      ["10⁶ – 10¹² m", "雷达与激光测距、开普勒定律", "向月球反射镜发射激光可把地月距离测到毫米级；对金星的雷达回波确定了天文单位，再用轨道力学推出其他行星的距离。"],
+      ["10¹⁶ – 10¹⁹ m", "三角视差", "地球绕太阳一周，近处恒星在远处背景上会来回微小摆动。盖亚卫星用这种方法测量了近 20 亿颗恒星的距离。"],
+      ["10²⁰ – 10²⁴ m", "标准烛光", "造父变星的光变周期和Ia 型超新星的峰值亮度都可以推知真实亮度，与看到的亮度比较就能求出距离。"],
+      ["10²⁴ – 10²⁷ m", "红移与宇宙微波背景", "星系越远退行越快，光谱红移越大（哈勃定律）。可观测宇宙的边界则由宇宙年龄和膨胀历史计算得出。"]
+    ],
+    "factsTitle": "几组直观对比",
+    "facts": [
+      "原子核与原子的比例，大约相当于体育场中央的一粒豌豆和整个体育场。",
+      "人类身高与地球直径相差约 7 个数量级，地球直径与银河系直径又相差约 17 个数量级。",
+      "光从太阳到地球约 8 分钟，从比邻星来约 4.2 年，从仙女座星系来约 250 万年。我们看到的天体永远是它们过去的样子。",
+      "如果把太阳缩成一个 10 厘米的柚子，地球是 11 米外的一粒芝麻，而最近的恒星在约 2900 公里外。"
+    ]
+  },
+  "en": {
+    "readTitle": "How to read powers of ten",
+    "readBody": [
+      "The readout 10ⁿ m above the canvas is the width of the current view. Each step of 1 in n makes the view 10 times wider. From 10⁰ (1 m, about a person's arm span) to 10³ is a kilometre, and by 10⁷ the view is as wide as the Earth.",
+      "Because the range is so vast, the slider uses a logarithmic scale: neighbouring marks differ by a fixed factor, not a fixed number of metres. The Planck length and the observable universe are about 62 orders of magnitude apart, a 1 followed by 62 zeros.",
+      "At very large scales astronomers switch to light-years (the distance light travels in a year, about 9.46 × 10¹⁵ m) and astronomical units (Earth–Sun distance, about 1.5 × 10¹¹ m). At small scales they use SI prefixes such as nano-, pico- and femto-."
+    ],
+    "prefixTitle": "Common units and prefixes",
+    "prefixes": [
+      ["fm", "femtometre", "10⁻¹⁵ m", "size of a proton"],
+      ["pm", "picometre", "10⁻¹² m", "between nucleus and atom"],
+      ["nm", "nanometre", "10⁻⁹ m", "molecules, DNA width"],
+      ["µm", "micrometre", "10⁻⁶ m", "bacteria, cells"],
+      ["mm", "millimetre", "10⁻³ m", "ants, sand grains"],
+      ["km", "kilometre", "10³ m", "mountains, cities"],
+      ["AU", "astronomical unit", "1.5 × 10¹¹ m", "Earth–Sun distance"],
+      ["ly", "light-year", "9.46 × 10¹⁵ m", "distances between stars"],
+      ["Mly", "million light-years", "9.46 × 10²¹ m", "distances between galaxies"]
+    ],
+    "measureTitle": "How each scale is measured",
+    "measureLead": "No single ruler reaches from quarks to the cosmos. Scientists switch methods at each range and calibrate neighbouring methods against each other, a chain often called the distance ladder.",
+    "measures": [
+      ["10⁻¹⁹ – 10⁻¹⁵ m", "Collisions and scattering", "Fire high-energy electrons or protons at a target and the scattering angles reveal the proton's radius or set an upper limit on quark size."],
+      ["10⁻¹⁰ – 10⁻⁸ m", "X-ray diffraction and cryo-EM", "X-ray wavelengths match the spacing of atoms, so diffraction patterns reveal molecular structure. Cryo-electron microscopy images proteins and viruses in 3D."],
+      ["10⁻⁷ – 10⁻⁴ m", "Light and electron microscopes", "Light microscopes are limited by wavelength to about 200 nm. Smaller viruses and cell structures need electron microscopes."],
+      ["10⁻³ – 10⁴ m", "Rulers, laser ranging and GNSS", "Everyday sizes use rulers and laser rangefinders. Mountain heights and terrain come from satellite positioning and radar surveys, accurate to centimetres."],
+      ["10⁶ – 10¹² m", "Radar, lasers and Kepler's laws", "Lasers bounced off mirrors on the Moon give its distance to millimetres. Radar echoes from Venus fixed the astronomical unit, and orbital mechanics gives the rest."],
+      ["10¹⁶ – 10¹⁹ m", "Parallax", "As Earth orbits the Sun, nearby stars shift slightly against distant ones. The Gaia spacecraft has measured distances to almost 2 billion stars this way."],
+      ["10²⁰ – 10²⁴ m", "Standard candles", "The pulsation period of Cepheid variables and the peak brightness of Type Ia supernovae tell us their true brightness. Comparing that with what we see gives the distance."],
+      ["10²⁴ – 10²⁷ m", "Redshift and the cosmic background", "Farther galaxies recede faster and their light is more redshifted (Hubble's law). The edge of the observable universe is calculated from its age and expansion history."]
+    ],
+    "factsTitle": "Comparisons to hold on to",
+    "facts": [
+      "A nucleus inside an atom is like a pea in the middle of a sports stadium.",
+      "Your height and Earth's diameter differ by about 7 orders of magnitude; Earth and the Milky Way differ by about 17 more.",
+      "Light takes about 8 minutes from the Sun, 4.2 years from Proxima Centauri and 2.5 million years from Andromeda. We always see the sky as it was.",
+      "Shrink the Sun to a 10 cm grapefruit and Earth is a sesame seed 11 m away, while the nearest star is about 2,900 km off."
+    ]
+  }
+}

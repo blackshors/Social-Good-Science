@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../../site.config";
+import { loadMessages, t, tf } from "../lib/i18n";
+
+const locale = siteConfig.defaultLocale;
+const messages = await loadMessages(locale);
+const brandName = t(messages, "brand.name") || siteConfig.brandName;
+const v = { brand: brandName, legal: siteConfig.legalName, law: siteConfig.governingLaw };
+---
+
+<BaseLayout title={t(messages, "legal.aboutTitle")} locale={locale}>
+  <article class="legal wrap">
+    <h1>{t(messages, "legal.aboutTitle")}</h1>
+    <p class="meta">{t(messages, "legal.revised")}：{siteConfig.lastUpdated}</p>
+    <p>{tf(messages, "legal.aboutIntro", v)}</p>
+    <h2>{t(messages, "legal.aboutWhatTitle")}</h2>
+    <p>{t(messages, "legal.aboutWhatBody")}</p>
+    <h2>{t(messages, "legal.aboutContactTitle")}</h2>
+    <p>{t(messages, "legal.aboutContactGeneral")}<a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
+    <p>{t(messages, "legal.aboutContactSupport")}<a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a></p>
+  </article>
+</BaseLayout>

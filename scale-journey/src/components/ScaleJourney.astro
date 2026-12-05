@@ -1,0 +1,1417 @@
+---
+import { t } from "../lib/i18n";
+import { makeFormat } from "../lib/format";
+import data from "../data/stops.json";
+import credits from "../data/credits.json";
+import learnAll from "../data/learn.json";
+
+interface Props {
+  locale: string;
+  messages: Record<string, unknown>;
+}
+const { locale, messages } = Astro.props;
+const keys = [
+  "viewWidth", "prev", "next", "smallest", "largest", "sizeLabel",
+  "ratioHuman", "ratioHumanSmall", "jumpLabel", "gap", "enlarge", "close",
+  "factLabel", "creditLabel", "illustration", "sourceLink",
+] as const;
+const ui: Record<string, string> = {};
+for (const k of keys) ui[k] = t(messages, `journey.${k}`);
+const catKeys = [
+  "quantum", "nuclear", "atomic", "molecular", "cellular", "human",
+  "terrestrial", "planetary", "stellar", "galactic", "cosmic",
+];
+const cats: Record<string, string> = {};
+for (const c of catKeys) cats[c] = t(messages, `journey.cats.${c}`);
+
+type Loc = Record<string, string>;
+const pick = (r: Loc) => r[locale] ?? r.en ?? r.zh ?? "";
+const learn = (learnAll as Record<string, typeof learnAll.en>)[locale] ?? learnAll.en;
+const credit = credits as Record<string, { file: string; artist: string; license: string; url: string }>;
+const sorted = [...data.stops].sort((a, b) => a.m - b.m);
+const fmt = makeFormat(locale);
+const orders = Math.round(Math.log10(sorted[sorted.length - 1]!.m / sorted[0]!.m));
+const credited = sorted.filter((s) => credit[s.id]);
+---
+
+<section class="sj wrap" data-sj data-lang={locale} data-ui={JSON.stringify({ ...ui, cats })}>
+  <header class="sj-head">
+    <p class="sj-eyebrow">{t(messages, "journey.eyebrow")}</p>
+    <h1 class="sj-title">{t(messages, "journey.title")}</h1>
+    <p class="sj-lead">{t(messages, "journey.lead")}</p>
+    <dl class="sj-stats">
+      <div><dt>{t(messages, "journey.stops")}</dt><dd>{sorted.length}</dd></div>
+      <div><dt>{t(messages, "journey.orders")}</dt><dd>{orders}</dd></div>
+      <div><dt>{t(messages, "journey.smallest")}</dt><dd>{pick(sorted[0]!.name)}</dd></div>
+      <div><dt>{t(messages, "journey.largest")}</dt><dd>{pick(sorted[sorted.length - 1]!.name)}</dd></div>
+    </dl>
+  </header>
+
+  <div class="sj-stagewrap">
+  <div class="sj-frame">
+    <div class="sj-topbar">
+      <div class="sj-readout">
+        <span class="sj-readout__label">{t(messages, "journey.viewWidth")}</span>
+        <span class="sj-readout__exp" data-sj-exp>10<sup>0</sup> m</span>
+        <span class="sj-readout__human" data-sj-width>—</span>
+      </div>
+      <p class="sj-hint">{t(messages, "journey.hint")}</p>
+    </div>
+
+    <div
+      class="sj-stage"
+      data-sj-stage
+      tabindex="0"
+      role="application"
+      aria-label={t(messages, "journey.stageLabel")}
+    >
+      <div class="sj-grid" data-sj-grid aria-hidden="true"></div>
+      <div class="sj-layer" data-sj-layer></div>
+      <div class="sj-gap" data-sj-gap hidden>
+        <span class="sj-gap__side" data-sj-gap-prev></span>
+        <span class="sj-gap__mid" data-sj-gap-mid></span>
+        <span class="sj-gap__side" data-sj-gap-next></span>
+      </div>
+      <div class="sj-scalebar" data-sj-scalebar aria-hidden="true">
+        <span class="sj-scalebar__bar" data-sj-scalebar-bar></span>
+        <span class="sj-scalebar__txt" data-sj-scalebar-txt></span>
+      </div>
+      <noscript><p class="sj-noscript">{t(messages, "journey.noscript")}</p></noscript>
+    </div>
+
+    <div class="sj-controls">
+      <button type="button" class="sj-btn" data-sj-prev aria-label={t(messages, "journey.prev")}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="sj-track">
+        <input
+          type="range"
+          class="sj-range"
+          data-sj-range
+          min="-35"
+          max="27"
+          step="0.001"
+          value="0"
+          aria-label={t(messages, "journey.sliderLabel")}
+        />
+        <div class="sj-ticks" data-sj-ticks aria-hidden="true"></div>
+      </div>
+      <button type="button" class="sj-btn" data-sj-next aria-label={t(messages, "journey.next")}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <nav class="sj-chips" data-sj-chips aria-label={t(messages, "journey.jumpLabel")}></nav>
+  </div>
+
+  <aside class="sj-info" data-sj-info aria-live="polite">
+    <button type="button" class="sj-info__media" data-sj-info-media title={ui.enlarge} aria-label={ui.enlarge}></button>
+    <div class="sj-info__top">
+      <span class="sj-info__cat" data-sj-info-cat></span>
+      <span class="sj-info__idx" data-sj-info-idx></span>
+    </div>
+    <h2 class="sj-info__name" data-sj-info-name>—</h2>
+    <dl class="sj-info__facts">
+      <div>
+        <dt>{t(messages, "journey.sizeLabel")}</dt>
+        <dd><span data-sj-info-size></span> <span class="sj-info__sci" data-sj-info-sci></span></dd>
+      </div>
+    </dl>
+    <p class="sj-info__ratio" data-sj-info-ratio></p>
+    <p class="sj-info__note" data-sj-info-note></p>
+    <p class="sj-info__fact"><strong>{ui.factLabel}</strong> <span data-sj-info-fact></span></p>
+  </aside>
+  </div>
+
+  <p class="sj-datanote">{t(messages, "journey.dataNote")}</p>
+
+  <div class="sj-learn">
+    <section class="sj-card sj-card--read">
+      <h2>{learn.readTitle}</h2>
+      {learn.readBody.map((p) => <p>{p}</p>)}
+      <h3>{learn.prefixTitle}</h3>
+      <div class="sj-tablewrap">
+        <table class="sj-prefix">
+          <tbody>
+            {learn.prefixes.map(([sym, name, val, ex]) => (
+              <tr><th scope="row">{sym}</th><td>{name}</td><td class="mono">{val}</td><td class="muted">{ex}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sj-card">
+      <h2>{learn.factsTitle}</h2>
+      <ul class="sj-factlist">
+        {learn.facts.map((f) => <li>{f}</li>)}
+      </ul>
+    </section>
+
+    <section class="sj-card sj-card--wide">
+      <h2>{learn.measureTitle}</h2>
+      <p class="muted">{learn.measureLead}</p>
+      <ol class="sj-ladder">
+        {learn.measures.map(([range, title, body]) => (
+          <li><span class="sj-ladder__range">{range}</span><h3>{title}</h3><p>{body}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sj-card sj-card--wide">
+      <h2>{t(messages, "journey.listTitle")}</h2>
+      <p class="muted">{t(messages, "journey.listLead")}</p>
+      <div class="sj-tablewrap">
+        <table class="sj-list">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{t(messages, "journey.colName")}</th>
+              <th scope="col">{t(messages, "journey.colSize")}</th>
+              <th scope="col">{t(messages, "journey.colSci")}</th>
+              <th scope="col">{t(messages, "journey.colCat")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((s, i) => (
+              <tr>
+                <td class="mono muted">{i + 1}</td>
+                <td><button type="button" class="sj-linkbtn" data-sj-goto={i}>{pick(s.name)}</button></td>
+                <td class="mono">{fmt.formatLen(s.m)}</td>
+                <td class="mono muted" set:html={fmt.sci(s.m)} />
+                <td><span class={`sj-catdot tone-${s.tone}`}></span>{cats[s.cat]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="sj-card sj-card--wide sj-credits">
+      <summary>{t(messages, "journey.creditsTitle")} ({credited.length})</summary>
+      <p class="muted">{t(messages, "journey.creditsNote")}</p>
+      <ul>
+        {credited.map((s) => {
+          const c = credit[s.id]!;
+          return (
+            <li>
+              <strong>{pick(s.name)}</strong>: {c.artist}, {c.license}, <a href={c.url} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  </div>
+
+  <dialog class="sj-lb" data-sj-lb aria-labelledby="sj-lb-name">
+    <div class="sj-lb__box">
+      <button type="button" class="sj-lb__close" data-sj-lb-close aria-label={ui.close} title={ui.close}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="sj-lb__media" data-sj-lb-media></div>
+      <div class="sj-lb__body">
+        <p class="sj-lb__cat" data-sj-lb-cat></p>
+        <h2 class="sj-lb__name" id="sj-lb-name" data-sj-lb-name></h2>
+        <p class="sj-lb__size" data-sj-lb-size></p>
+        <p class="sj-lb__note" data-sj-lb-note></p>
+        <p class="sj-lb__fact"><strong>{ui.factLabel}</strong> <span data-sj-lb-fact></span></p>
+        <p class="sj-lb__credit" data-sj-lb-credit></p>
+        <div class="sj-lb__nav">
+          <button type="button" class="sj-btn" data-sj-lb-prev aria-label={ui.prev}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="sj-lb__idx" data-sj-lb-idx></span>
+          <button type="button" class="sj-btn" data-sj-lb-next aria-label={ui.next}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import data from "../data/stops.json";
+  import creditsData from "../data/credits.json";
+  import { shapeSvg } from "../lib/shapes";
+  import { makeFormat } from "../lib/format";
+
+  type Stop = {
+    id: string;
+    m: number;
+    shape: string;
+    tone: string;
+    cat: string;
+    round?: boolean;
+    name: Record<string, string>;
+    note: Record<string, string>;
+    fact?: Record<string, string>;
+  };
+  type Credit = { file: string; artist: string; license: string; url: string };
+  const credits = creditsData as Record<string, Credit>;
+  const imgSrc = (id: string) => (credits[id] ? `/img/stops/${id}.webp` : "");
+
+  const root = document.querySelector<HTMLElement>("[data-sj]");
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.dataset.lang || "zh";
+    const ui = JSON.parse(root.dataset.ui || "{}") as Record<string, string> & {
+      cats: Record<string, string>;
+    };
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const { sci, fmtRatio, formatLen } = makeFormat(lang);
+
+    const stage = q("[data-sj-stage]");
+    const layer = q("[data-sj-layer]");
+    const grid = q("[data-sj-grid]");
+    const range = q<HTMLInputElement>("[data-sj-range]");
+    const expEl = q("[data-sj-exp]");
+    const widthEl = q("[data-sj-width]");
+    const sbBar = q("[data-sj-scalebar-bar]");
+    const sbTxt = q("[data-sj-scalebar-txt]");
+    const gapEl = q("[data-sj-gap]");
+    const gapPrev = q("[data-sj-gap-prev]");
+    const gapNext = q("[data-sj-gap-next]");
+    const gapMid = q("[data-sj-gap-mid]");
+
+    const stops = ([...(data.stops as Stop[])]).sort((a, b) => a.m - b.m);
+    const N = stops.length;
+    const loc = (r?: Record<string, string>) => (r ? r[lang] ?? r.en ?? r.zh ?? "" : "");
+    /** 焦点物体占视野宽度约 40%：视野指数 = log10(m) + OFFSET */
+    const OFFSET = 0.4;
+    const E = stops.map((s) => Math.log10(s.m));
+    const V = E.map((e) => e + OFFSET);
+    const vMin = V[0]!;
+    const vMax = V[N - 1]!;
+    range.min = String(vMin);
+    range.max = String(vMax);
+
+    /* 真实比例的并排布局（米，相对第 0 个物体中心），间距取较大邻居的 0.35 倍 */
+    const GAP = 0.35;
+
+    /** 图片或示意图的 HTML */
+    function mediaHtml(s: Stop, i: number, ctx: string, eager = false) {
+      const src = imgSrc(s.id);
+      if (src) {
+        return `<img src="${src}" alt="" width="640" height="640" ${eager ? "" : 'loading="lazy"'} decoding="async" draggable="false">`;
+      }
+      return shapeSvg(s.shape, `${ctx}${i}`);
+    }
+
+    /* DOM */
+    const nodes = stops.map((s, i) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      const photo = !!imgSrc(s.id);
+      el.className = `sj-obj tone-${s.tone}${photo ? " is-photo" : ""}${s.round ? " is-round" : ""}`;
+      el.dataset.i = String(i);
+      el.setAttribute("aria-label", `${loc(s.name)} · ${ui.enlarge}`);
+      el.tabIndex = -1;
+      el.innerHTML = mediaHtml(s, i, "o");
+      const label = document.createElement("div");
+      label.className = "sj-label";
+      label.innerHTML = `<span class="sj-label__name"></span><span class="sj-label__size"></span>`;
+      label.querySelector(".sj-label__name")!.textContent = loc(s.name);
+      label.querySelector(".sj-label__size")!.textContent = formatLen(s.m);
+      layer.append(el, label);
+      return { el, label };
+    });
+
+    /* 刻度：每 5 个数量级 */
+    const ticks = q("[data-sj-ticks]");
+    for (let e = Math.ceil(vMin / 5) * 5; e <= vMax; e += 5) {
+      const tick = document.createElement("span");
+      tick.className = "sj-tick";
+      tick.style.left = `${((e - vMin) / (vMax - vMin)) * 100}%`;
+      tick.innerHTML = `10<sup>${e}</sup>`;
+      ticks.append(tick);
+    }
+    for (const s of stops) {
+      const dot = document.createElement("span");
+      dot.className = `sj-tickdot tone-${s.tone}`;
+      dot.style.left = `${((Math.log10(s.m) + OFFSET - vMin) / (vMax - vMin)) * 100}%`;
+      ticks.append(dot);
+    }
+
+    /* 分类快捷跳转 */
+    const chips = q("[data-sj-chips]");
+    const catFirst = new Map<string, number>();
+    stops.forEach((s, i) => {
+      if (!catFirst.has(s.cat)) catFirst.set(s.cat, i);
+    });
+    const chipEls = new Map<string, HTMLButtonElement>();
+    for (const [cat, i] of catFirst) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sj-chip";
+      b.textContent = ui.cats?.[cat] || cat;
+      b.addEventListener("click", () => goTo(i));
+      chips.append(b);
+      chipEls.set(cat, b);
+    }
+
+    /* 状态 */
+    const human = stops.findIndex((s) => s.id === "human");
+    let v = human >= 0 ? V[human]! : (vMin + vMax) / 2;
+    let target = v;
+    let W = 1;
+    let H = 1;
+    let raf = 0;
+    let shown = -1;
+
+    const measure = () => {
+      const r = stage.getBoundingClientRect();
+      W = Math.max(1, r.width);
+      H = Math.max(1, r.height);
+    };
+
+    /** 返回当前视野下各物体的像素中心与尺寸 */
+    function layout(view: number) {
+      let i = 0;
+      while (i < N - 2 && view > V[i + 1]!) i++;
+      const span = V[i + 1]! - V[i]!;
+      let f = span > 0 ? (view - V[i]!) / span : 0;
+      f = Math.min(1, Math.max(0, f));
+      const ease = f * f * (3 - 2 * f);
+      const mpp = Math.pow(10, view) / W; // 每像素米数
+      const cx = new Array<number>(N);
+      const size = stops.map((s) => s.m / mpp);
+      cx[i] = 0;
+      for (let j = i + 1; j < N; j++) {
+        cx[j] = cx[j - 1]! + size[j - 1]! / 2 + GAP * size[j]! + size[j]! / 2;
+      }
+      for (let j = i - 1; j >= 0; j--) {
+        cx[j] = cx[j + 1]! - size[j + 1]! / 2 - GAP * size[j + 1]! - size[j]! / 2;
+      }
+      const anchor = cx[i]! + (cx[i + 1]! - cx[i]!) * ease;
+      const focus = f < 0.5 ? i : i + 1;
+      return { cx: cx.map((c) => c - anchor + W / 2), size, focus, seg: i };
+    }
+
+    function render() {
+      const { cx, size, focus, seg } = layout(v);
+      let visCount = 0;
+      const limit = Math.max(W, H) * 6;
+      const baseY = H * 0.5;
+      for (let j = 0; j < N; j++) {
+        const { el, label } = nodes[j]!;
+        const s = size[j]!;
+        const x = cx[j]!;
+        const visible = s >= 1.2 && s <= limit && x + s / 2 > -40 && x - s / 2 < W + 40;
+        if (!visible) {
+          if (el.style.display !== "none") el.style.display = "none";
+          if (label.style.display !== "none") label.style.display = "none";
+          continue;
+        }
+        visCount++;
+        el.style.display = "";
+        el.style.width = `${s}px`;
+        el.style.height = `${s}px`;
+        el.style.transform = `translate3d(${x - s / 2}px, ${baseY - s / 2}px, 0)`;
+        el.classList.toggle("is-focus", j === focus);
+        const showLabel = s >= 22 && s <= H * 0.9;
+        if (showLabel) {
+          label.style.display = "";
+          const lw = Math.max(110, Math.min(200, s * 1.1));
+          label.style.width = `${lw}px`;
+          label.style.transform = `translate3d(${x - lw / 2}px, ${baseY + s / 2 + 10}px, 0)`;
+          label.style.opacity = String(Math.min(1, (s - 22) / 40));
+          label.classList.toggle("is-focus", j === focus);
+        } else if (label.style.display !== "none") {
+          label.style.display = "none";
+        }
+      }
+
+      /* 两站之间的空旷区间提示 */
+      if (visCount === 0) {
+        gapEl.hidden = false;
+        gapPrev.textContent = `← ${loc(stops[seg]!.name)}`;
+        gapNext.textContent = `${loc(stops[seg + 1]!.name)} →`;
+        gapMid.textContent = (ui.gap || "").replace("{n}", String(Math.round(E[seg + 1]! - E[seg]!)));
+      } else gapEl.hidden = true;
+
+      /* 读数 */
+      const e = v;
+      expEl.innerHTML = `10<sup>${e.toFixed(2)}</sup> m`;
+      widthEl.textContent = formatLen(Math.pow(10, e));
+      range.value = String(v);
+
+      /* 背景网格：主线间距随小数部分收缩，次线淡出，跨整数时无跳变 */
+      const frac = e - Math.floor(e);
+      const major = W * Math.pow(10, -frac) / 2;
+      grid.style.setProperty("--g-major", `${major}px`);
+      grid.style.setProperty("--g-minor", `${major / 10}px`);
+      grid.style.setProperty("--g-alpha", String(1 - frac));
+
+      /* 比例尺 */
+      const mpp = Math.pow(10, e) / W;
+      let n = Math.floor(e - 0.9);
+      let px = Math.pow(10, n) / mpp;
+      if (px < 40) {
+        n += 1;
+        px *= 10;
+      }
+      sbBar.style.width = `${px}px`;
+      sbTxt.textContent = formatLen(Math.pow(10, n));
+
+      if (focus !== shown) {
+        shown = focus;
+        showInfo(focus);
+      }
+    }
+
+    function ratioText(s: Stop) {
+      const ratio = s.m / 1.7;
+      if (s.id === "human") return "";
+      if (ratio >= 1) return (ui.ratioHuman || "").replace("{x}", fmtRatio(ratio));
+      return (ui.ratioHumanSmall || "").replace("{x}", fmtRatio(1 / ratio));
+    }
+
+    const infoMedia = q("[data-sj-info-media]");
+    function showInfo(i: number) {
+      const s = stops[i]!;
+      infoMedia.innerHTML = mediaHtml(s, i, "i");
+      infoMedia.className = `sj-info__media tone-${s.tone}${imgSrc(s.id) ? " is-photo" : ""}`;
+      infoMedia.dataset.i = String(i);
+      q("[data-sj-info-cat]").textContent = ui.cats?.[s.cat] || s.cat;
+      q("[data-sj-info-idx]").textContent = `${i + 1} / ${N}`;
+      q("[data-sj-info-name]").textContent = loc(s.name);
+      q("[data-sj-info-size]").textContent = formatLen(s.m);
+      q("[data-sj-info-sci]").innerHTML = sci(s.m);
+      q("[data-sj-info-note]").textContent = loc(s.note);
+      q("[data-sj-info-fact]").textContent = loc(s.fact);
+      q("[data-sj-info-ratio]").textContent = ratioText(s);
+      for (const [cat, b] of chipEls) b.classList.toggle("is-active", cat === s.cat);
+      root.style.setProperty("--focus-tone", `var(--t-${s.tone})`);
+    }
+
+    /* —— 灯箱 —— */
+    const lb = q<HTMLDialogElement>("[data-sj-lb]");
+    const lbMedia = q("[data-sj-lb-media]");
+    let lbIdx = -1;
+    function fillLightbox(i: number) {
+      lbIdx = (i + N) % N;
+      const s = stops[lbIdx]!;
+      lb.className = `sj-lb tone-${s.tone}`;
+      lbMedia.innerHTML = mediaHtml(s, lbIdx, "l", true);
+      lbMedia.className = `sj-lb__media tone-${s.tone}${imgSrc(s.id) ? " is-photo" : ""}`;
+      q("[data-sj-lb-cat]").textContent = ui.cats?.[s.cat] || s.cat;
+      q("[data-sj-lb-name]").textContent = loc(s.name);
+      const r = ratioText(s);
+      q("[data-sj-lb-size]").innerHTML = `<b></b> · ${sci(s.m)}${r ? "<br><span></span>" : ""}`;
+      q("[data-sj-lb-size] b").textContent = formatLen(s.m);
+      if (r) q("[data-sj-lb-size] span").textContent = r;
+      q("[data-sj-lb-note]").textContent = loc(s.note);
+      q("[data-sj-lb-fact]").textContent = loc(s.fact);
+      q("[data-sj-lb-idx]").textContent = `${lbIdx + 1} / ${N}`;
+      const cr = q("[data-sj-lb-credit]");
+      const c = credits[s.id];
+      cr.textContent = "";
+      if (c) {
+        cr.append(`${ui.creditLabel}: ${c.artist} · ${c.license} · `);
+        const a = document.createElement("a");
+        a.href = c.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${ui.sourceLink}: Wikimedia Commons`;
+        cr.append(a);
+      } else cr.textContent = ui.illustration || "";
+    }
+    function openLightbox(i: number) {
+      fillLightbox(i);
+      if (!lb.open) lb.showModal();
+      q<HTMLButtonElement>("[data-sj-lb-close]").focus();
+    }
+    const closeLightbox = () => lb.open && lb.close();
+    lb.addEventListener("click", (ev) => {
+      if (ev.target === lb) closeLightbox(); // 点击遮罩区域
+    });
+    lb.addEventListener("close", () => {
+      if (lbIdx >= 0) goTo(lbIdx);
+      stage.focus({ preventScroll: true });
+    });
+    lb.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight") fillLightbox(lbIdx + 1);
+      else if (ev.key === "ArrowLeft") fillLightbox(lbIdx - 1);
+      else return;
+      ev.preventDefault();
+    });
+    q("[data-sj-lb-close]").addEventListener("click", closeLightbox);
+    q("[data-sj-lb-prev]").addEventListener("click", () => fillLightbox(lbIdx - 1));
+    q("[data-sj-lb-next]").addEventListener("click", () => fillLightbox(lbIdx + 1));
+    infoMedia.addEventListener("click", () => openLightbox(Number(infoMedia.dataset.i || 0)));
+
+    function tick() {
+      const d = target - v;
+      if (Math.abs(d) < 0.0005) {
+        v = target;
+        render();
+        raf = 0;
+        return;
+      }
+      v += d * 0.14;
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const setTarget = (x: number, instant = false) => {
+      target = Math.min(vMax, Math.max(vMin, x));
+      if (instant) {
+        v = target;
+        render();
+      } else kick();
+    };
+    function goTo(i: number) {
+      setTarget(V[Math.min(N - 1, Math.max(0, i))]!);
+    }
+    const currentIdx = () => layout(target).focus;
+
+    /* 输入：滚轮 */
+    stage.addEventListener(
+      "wheel",
+      (ev) => {
+        ev.preventDefault();
+        const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? H : 1;
+        const dy = (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * unit;
+        setTarget(target + dy * 0.0022);
+      },
+      { passive: false },
+    );
+
+    /* 拖动：向左拖 = 走向更大；几乎不动的点按 = 点击物体，打开灯箱 */
+    let dragX: number | null = null;
+    let moved = 0;
+    stage.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      dragX = ev.clientX;
+      moved = 0;
+      stage.setPointerCapture(ev.pointerId);
+      stage.classList.add("is-drag");
+    });
+    stage.addEventListener("pointermove", (ev) => {
+      if (dragX === null) return;
+      const dx = ev.clientX - dragX;
+      dragX = ev.clientX;
+      moved += Math.abs(dx);
+      setTarget(target - (dx / W) * 2.2, true);
+    });
+    const endDrag = (ev: PointerEvent) => {
+      if (dragX === null) return;
+      dragX = null;
+      stage.classList.remove("is-drag");
+      if (moved < 5) {
+        const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+        const obj = hit && (hit as Element).closest ? (hit as Element).closest<HTMLElement>(".sj-obj") : null;
+        if (obj && obj.dataset.i) {
+          const i = Number(obj.dataset.i);
+          goTo(i);
+          openLightbox(i);
+        }
+      }
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", () => {
+      dragX = null;
+      stage.classList.remove("is-drag");
+    });
+
+    /* 键盘 */
+    stage.addEventListener("keydown", (ev) => {
+      const k = ev.key;
+      if (k === "ArrowRight" || k === "PageDown") goTo(currentIdx() + 1);
+      else if (k === "ArrowLeft" || k === "PageUp") goTo(currentIdx() - 1);
+      else if (k === "ArrowUp" || k === "+" || k === "=") setTarget(target - 0.25);
+      else if (k === "ArrowDown" || k === "-") setTarget(target + 0.25);
+      else if (k === "Home") goTo(0);
+      else if (k === "End") goTo(N - 1);
+      else if (k === "Enter" || k === " ") openLightbox(currentIdx());
+      else return;
+      ev.preventDefault();
+    });
+
+    range.addEventListener("input", () => setTarget(Number(range.value), true));
+    q("[data-sj-prev]").addEventListener("click", () => goTo(currentIdx() + -1));
+    q("[data-sj-next]").addEventListener("click", () => goTo(currentIdx() + 1));
+
+    /* 列表跳转 */
+    root.querySelectorAll<HTMLElement>("[data-sj-goto]").forEach((b) =>
+      b.addEventListener("click", () => {
+        goTo(Number(b.dataset.sjGoto));
+        stage.scrollIntoView({ behavior: "smooth", block: "center" });
+        stage.focus({ preventScroll: true });
+      }),
+    );
+
+    const ro = new ResizeObserver(() => {
+      measure();
+      render();
+    });
+    ro.observe(stage);
+    measure();
+    render();
+  }
+</script>
+
+<style is:global>
+  .sj {
+    --t-slate: #5f6b7c;
+    --t-blue: #2a63f0;
+    --t-cyan: #0e8fb0;
+    --t-teal: #10917f;
+    --t-red: #c8473d;
+    --t-amber: #c38512;
+    --t-green: #3b9450;
+    --hi: #ffffff;
+    --void: #050608;
+    --focus-tone: var(--accent);
+    padding: 2.25rem 0 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-areas:
+      "head head"
+      "stage stage"
+      "note note"
+      "learn learn";
+    gap: 1.25rem 1.5rem;
+  }
+  html[data-theme="dark"] .sj {
+    --t-slate: #8b97a8;
+    --t-blue: #5b8cff;
+    --t-cyan: #3fb6d4;
+    --t-teal: #34b8a4;
+    --t-red: #ec6b5f;
+    --t-amber: #e0a63a;
+    --t-green: #5fbd73;
+    --hi: #e9edf3;
+    --void: #000000;
+  }
+  .sj-head {
+    grid-area: head;
+    max-width: 46rem;
+  }
+  .sj-eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  .sj-title {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .sj-lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .sj-stagewrap {
+    grid-area: stage;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-areas: "frame info";
+    gap: 1.25rem 1.5rem;
+    align-items: start;
+    position: relative;
+  }
+  .sj-frame {
+    grid-area: frame;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+  .sj-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .sj-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+  }
+  .sj-readout__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sj-readout__exp {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 7.5rem;
+  }
+  .sj-readout__human {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .sj-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .sj-stage {
+    position: relative;
+    height: clamp(320px, 56vh, 560px);
+    background: var(--stage-bg);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .sj-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .sj-stage.is-drag {
+    cursor: grabbing;
+  }
+  .sj-grid {
+    --g-major: 200px;
+    --g-minor: 20px;
+    --g-alpha: 1;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+      linear-gradient(to right, color-mix(in srgb, var(--stage-grid) calc(var(--g-alpha) * 100%), transparent) 1px, transparent 1px);
+    background-size:
+      var(--g-major) 100%,
+      var(--g-minor) 100%;
+    background-position: center;
+  }
+  .sj-grid::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed var(--stage-grid);
+  }
+  .sj-layer {
+    position: absolute;
+    inset: 0;
+  }
+  .sj-obj {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    --tone: var(--t-slate);
+    will-change: transform;
+  }
+  .sj-obj svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sj-obj.is-focus svg {
+    filter: drop-shadow(0 0 0.5px var(--tone));
+  }
+  .tone-slate { --tone: var(--t-slate); }
+  .tone-blue { --tone: var(--t-blue); }
+  .tone-cyan { --tone: var(--t-cyan); }
+  .tone-teal { --tone: var(--t-teal); }
+  .tone-red { --tone: var(--t-red); }
+  .tone-amber { --tone: var(--t-amber); }
+  .tone-green { --tone: var(--t-green); }
+
+  .sj-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    text-align: center;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .sj-label__name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .sj-label__size {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .sj-label.is-focus .sj-label__name {
+    color: var(--accent-ink);
+  }
+
+  .sj-scalebar {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    pointer-events: none;
+  }
+  .sj-scalebar__bar {
+    display: block;
+    height: 6px;
+    border: 1.5px solid var(--ink);
+    border-top: 0;
+    opacity: 0.7;
+  }
+  .sj-scalebar__txt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .sj-gap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    font-size: 0.8rem;
+    color: var(--muted);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .sj-gap[hidden] {
+    display: none;
+  }
+  .sj-gap__mid {
+    font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .sj-gap__side {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sj-noscript {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .sj-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem 0.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .sj-btn {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .sj-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .sj-track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 1.35rem;
+  }
+  .sj-range {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .sj-ticks {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 1.35rem;
+    pointer-events: none;
+  }
+  .sj-tick {
+    position: absolute;
+    top: 0.3rem;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .sj-tick sup {
+    font-size: 0.85em;
+  }
+  .sj-tickdot {
+    position: absolute;
+    top: -0.2rem;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--tone);
+    transform: translateX(-50%);
+  }
+
+  .sj-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem 0.9rem;
+  }
+  .sj-chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.28rem 0.7rem;
+    cursor: pointer;
+  }
+  .sj-chip:hover {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+  }
+  .sj-chip.is-active {
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .sj-info {
+    grid-area: info;
+    /* 绝对定位的网格项：以 .sj-stagewrap（position: relative）中的 info 网格区域为包含块，
+       inset: 0 铺满该区域。行高只由 .sj-frame 决定，卡片随舞台一起滚动、不会 sticky/fixed
+       飘进下方内容；内容超出时在卡片内部滚动 */
+    /* Pinned explicitly to the right column of .sj-stagewrap (same height as .sj-frame),
+       so it never follows the document scroll into the learn sections below. */
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: auto;
+    width: 19rem;
+    height: auto;
+    max-height: none;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 1.1rem 1.15rem 1.25rem;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--focus-tone);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+  }
+  .sj-info__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sj-info__cat {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--focus-tone);
+  }
+  .sj-info__idx {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .sj-info__name {
+    margin: 0.45rem 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .sj-info__facts {
+    margin: 0;
+  }
+  .sj-info__facts dt {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .sj-info__facts dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .sj-info__sci {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .sj-info__ratio {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .sj-info__ratio:empty {
+    display: none;
+  }
+  .sj-info__note {
+    margin: 0.85rem 0 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+  .sj-datanote {
+    grid-area: note;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .sj {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "stage" "note" "learn";
+    }
+    .sj-stagewrap {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "frame" "info";
+    }
+    .sj-info {
+      position: static;
+      inset: auto;
+      width: auto;
+      overflow: visible;
+      align-self: start;
+    }
+    .sj-hint {
+      display: none;
+    }
+  }
+
+  /* —— 统计 —— */
+  .sj-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 1rem 0 0;
+  }
+  .sj-stats div { min-width: 0; }
+  .sj-stats dt {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sj-stats dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  /* —— 照片与示意图 —— */
+  .sj-obj { cursor: zoom-in; }
+  .sj-obj img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 7%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.12);
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+    background: #0b0d12;
+  }
+  .sj-obj.is-round img { border-radius: 50%; }
+  .sj-obj.is-focus img {
+    outline: 2px solid var(--tone);
+    outline-offset: 3px;
+  }
+  .sj-obj svg { pointer-events: none; }
+
+  .sj-info__media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tone) 14%, var(--stage-bg)), var(--stage-bg));
+    cursor: zoom-in;
+    position: relative;
+  }
+  .sj-info__media.is-photo { background: #0b0d12; }
+  .sj-info__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .sj-info__media svg {
+    width: 62%;
+    height: 100%;
+    margin: 0 auto;
+    display: block;
+    overflow: visible;
+  }
+  .sj-info__media:hover img { transform: scale(1.04); }
+  .sj-info__media::after {
+    content: "";
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.5-4.5M11 8v6M8 11h6'/%3E%3C/svg%3E") center / 60% no-repeat;
+  }
+  .sj-info__media:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sj-info__fact {
+    margin: 0.75rem 0 0;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+  .sj-info__fact strong,
+  .sj-lb__fact strong {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 0.15rem;
+  }
+  .sj-info__fact:has(span:empty) { display: none; }
+
+  /* —— 学习区 —— */
+  .sj-learn {
+    grid-area: learn;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .sj-card {
+    min-width: 0;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+  }
+  .sj-card--wide { grid-column: 1 / -1; }
+  .sj-card h2 {
+    margin: 0 0 0.7rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+  .sj-card h3 { margin: 1.1rem 0 0.5rem; font-size: 0.95rem; }
+  .sj-card p { margin: 0 0 0.7rem; line-height: 1.7; font-size: 0.93rem; }
+  .sj .muted { color: var(--muted); }
+  .sj .mono { font-family: var(--font-mono); font-size: 0.85em; }
+  .sj-tablewrap { overflow-x: auto; }
+  .sj-card table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .sj-card th, .sj-card td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .sj-card thead th {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .sj-prefix th { font-family: var(--font-mono); color: var(--accent-ink); width: 3.5rem; }
+  .sj-factlist { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.7rem; }
+  .sj-factlist li { line-height: 1.65; font-size: 0.93rem; }
+  .sj-ladder {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.85rem;
+  }
+  .sj-ladder li {
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--stage-bg);
+  }
+  .sj-ladder__range { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-ink); }
+  .sj-ladder h3 { margin: 0.3rem 0 0.35rem; font-size: 0.95rem; }
+  .sj-ladder p { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--muted); }
+  .sj-linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+  }
+  .sj-linkbtn:hover { color: var(--accent-ink); text-decoration: underline; }
+  .sj-catdot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  .sj-credits summary { cursor: pointer; font-weight: 600; }
+  .sj-credits ul { margin: 0; padding-left: 1.1rem; columns: 2 22rem; font-size: 0.82rem; line-height: 1.6; }
+  .sj-credits li { break-inside: avoid; margin-bottom: 0.25rem; }
+  .sj-credits a, .sj-lb__credit a { color: var(--accent-ink); }
+
+  /* —— 灯箱 —— */
+  html:has(.sj-lb[open]) { overflow: hidden; }
+  .sj-lb {
+    width: min(64rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  .sj-lb::backdrop {
+    background: rgba(5, 7, 12, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .sj-lb[open] { animation: sj-lb-in 0.22s ease-out; }
+  @keyframes sj-lb-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .sj-lb__box {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    max-height: calc(100dvh - 2rem);
+  }
+  .sj-lb__media {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    aspect-ratio: 1;
+    max-height: calc(100dvh - 2rem);
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tone) 16%, var(--stage-bg)), var(--stage-bg));
+  }
+  .sj-lb__media.is-photo { background: #07080b; }
+  .sj-lb__media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .sj-lb__media svg { width: 72%; height: 72%; overflow: visible; }
+  .sj-lb__body {
+    padding: 1.5rem 1.5rem 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sj-lb__cat { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; color: var(--tone); }
+  .sj-lb__name { margin: 0.35rem 2.5rem 0.5rem 0; font-size: clamp(1.3rem, 2.4vw, 1.75rem); line-height: 1.15; }
+  .sj-lb__size { margin: 0 0 0.9rem; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+  .sj-lb__size b { color: var(--ink); }
+  .sj-lb__size span { font-family: var(--font-sans, inherit); font-size: 0.85rem; }
+  .sj-lb__note { margin: 0 0 0.9rem; line-height: 1.7; }
+  .sj-lb__fact {
+    margin: 0 0 0.9rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+  .sj-lb__fact:has(span:empty) { display: none; }
+  .sj-lb__credit { margin: auto 0 0.9rem; font-size: 0.75rem; color: var(--muted); line-height: 1.5; padding-top: 0.5rem; }
+  .sj-lb__nav { display: flex; align-items: center; gap: 0.75rem; }
+  .sj-lb__idx { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+  .sj-lb__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .sj-lb__close:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+  @media (max-width: 760px) {
+    .sj-learn { grid-template-columns: minmax(0, 1fr); }
+    .sj-lb { width: calc(100vw - 1.25rem); max-height: calc(100dvh - 1.25rem); }
+    .sj-lb__box { grid-template-columns: minmax(0, 1fr); max-height: calc(100dvh - 1.25rem); overflow-y: auto; }
+    .sj-lb__media { aspect-ratio: auto; height: min(52dvh, 100vw - 1.25rem); max-height: none; }
+    .sj-lb__body { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sj-lb[open] { animation: none; }
+    .sj-info__media img { transition: none; }
+  }
+</style>

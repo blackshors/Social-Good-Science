@@ -1,0 +1,110 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ComingSoon from "../../../components/ComingSoon.astro";
+import { siteConfig } from "../../../../site.config";
+import { localePrefix } from "../../../lib/i18n";
+import { getFeature, listFeatures } from "../../../lib/features/registry";
+
+export function getStaticPaths() {
+  return listFeatures().map((f) => ({
+    params: { section: f.section, id: f.id },
+  }));
+}
+
+const { section, id } = Astro.params;
+const feature = getFeature(section!, id!);
+if (!feature) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+
+const prefix = localePrefix(siteConfig.defaultLocale, siteConfig.defaultLocale);
+const ready = feature.status === "ready" && feature.enabled && feature.hasTool;
+---
+
+<BaseLayout title={feature.title} description={feature.description} locale={siteConfig.defaultLocale}>
+  <article class="wrap tool-page">
+    <p class="tool-page__crumb">
+      <a href={`${prefix}/`}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>{feature.section}</span>
+      <span aria-hidden="true">/</span>
+      <span>{feature.title}</span>
+    </p>
+    <header class="tool-page__head">
+      <h1>{feature.title}</h1>
+      {
+        ready && feature.description && (
+          <p class="tool-page__desc">{feature.description}</p>
+        )
+      }
+      <p class="tool-page__privacy">
+        {ready ? "本地浏览器处理 · 文件不上传" : "即将上线"}
+      </p>
+    </header>
+
+    {
+      ready ? (
+        <div
+          class="tool-mount"
+          id="tool-mount"
+          data-section={feature.section}
+          data-id={feature.id}
+        />
+      ) : (
+        <ComingSoon title={feature.title} />
+      )
+    }
+  </article>
+</BaseLayout>
+
+{
+  ready && (
+    <script>
+      import { loadTool } from "../../../lib/features/load-tool";
+      const el = document.getElementById("tool-mount");
+      if (el) {
+        const section = el.dataset.section || "";
+        const id = el.dataset.id || "";
+        void loadTool(section, id, el);
+      }
+    </script>
+  )
+}
+
+<style>
+  .tool-page {
+    padding: 1.5rem 0 3rem;
+  }
+  .tool-page__crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+  .tool-page__head h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
+    letter-spacing: -0.02em;
+  }
+  .tool-page__desc {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+  }
+  .tool-page__privacy {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .tool-mount {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.25rem;
+    min-height: 12rem;
+  }
+  :global(.tool-error) {
+    color: #b91c1c;
+  }
+</style>
